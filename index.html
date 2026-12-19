@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>FOOD SURVIVOR — Top-down Food Roguelite</title>
+<meta name="theme-color" content="#7db9ec" />
+<link rel="icon" href="./favicon.ico" />
+<link rel="stylesheet" href="./game/game.css" />
+<style>
+  /* ---------- base resets ---------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #7db9ec; overscroll-behavior: none; }
+  body { font-family: 'Nunito', 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+  canvas { display: block; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :root { --font-display: 'Luckiest Guy'; --font-body: 'Nunito'; }
+
+  #game-root { position: fixed; inset: 0; }
+
+  /* ---------- LOADER (pure HTML, shows before any JS parses) ---------- */
+  #loader {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    background: radial-gradient(circle at 50% 28%, #b8e0f7 0%, #7db9ec 48%, #4f92d0 100%);
+    transition: opacity 0.45s ease;
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  .ld-sun { position: absolute; top: -140px; right: -140px; width: 380px; height: 380px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,233,120,0.95) 0%, rgba(255,217,61,0.55) 45%, rgba(255,217,61,0) 70%); }
+  .ld-cloud { position: absolute; background: #fff; border-radius: 999px; opacity: 0.9;
+    box-shadow: 0 10px 0 rgba(42,33,64,0.08); animation: ldDrift linear infinite; }
+  .ld-cloud::before, .ld-cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+  .ld-cloud.c1 { width: 180px; height: 56px; top: 14%; left: -220px; animation-duration: 26s; }
+  .ld-cloud.c2 { width: 120px; height: 40px; top: 30%; left: -160px; animation-duration: 34s; animation-delay: -8s; opacity: 0.75; }
+  .ld-cloud.c3 { width: 240px; height: 64px; top: 64%; left: -280px; animation-duration: 40s; animation-delay: -20s; opacity: 0.6; }
+  .ld-cloud.c1::before { width: 70px; height: 70px; top: -34px; left: 30px; }
+  .ld-cloud.c1::after  { width: 52px; height: 52px; top: -22px; left: 92px; }
+  .ld-cloud.c2::before { width: 46px; height: 46px; top: -22px; left: 20px; }
+  .ld-cloud.c2::after  { width: 34px; height: 34px; top: -14px; left: 62px; }
+  .ld-cloud.c3::before { width: 90px; height: 90px; top: -44px; left: 44px; }
+  .ld-cloud.c3::after  { width: 64px; height: 64px; top: -28px; left: 132px; }
+  @keyframes ldDrift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 320px)); } }
+  .ld-title {
+    font-family: 'Luckiest Guy', 'Nunito', sans-serif;
+    font-size: clamp(40px, 8vw, 72px); letter-spacing: 2px; color: #ffd93d; z-index: 1;
+    text-shadow: 0 4px 0 #2a2140, 0 8px 0 rgba(42,33,64,0.35);
+    -webkit-text-stroke: 2px #2a2140; animation: ldBob 1.6s ease-in-out infinite;
+  }
+  .ld-sub { font-family: 'Luckiest Guy', sans-serif; font-size: 15px; letter-spacing: 4px; color: #fff7e8; z-index: 1;
+    text-shadow: 0 2px 0 rgba(42,33,64,0.5); }
+  @keyframes ldBob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+  .ld-barwrap { width: min(420px, 78vw); z-index: 1; }
+  .ld-track {
+    height: 30px; background: #fff7e8; border: 3.5px solid #2a2140; border-radius: 999px;
+    box-shadow: 0 6px 0 rgba(42,33,64,0.35), inset 0 4px 0 rgba(0,0,0,0.08);
+    overflow: hidden; position: relative;
+  }
+  .ld-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, #ffd93d 0 14px, #ffc61e 14px 28px);
+    border-right: 3.5px solid #2a2140;
+    transition: width 0.28s cubic-bezier(0.3, 1, 0.4, 1);
+    position: relative;
+  }
+  .ld-fill::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
+    animation: ldSheen 1.4s linear infinite; }
+  @keyframes ldSheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .ld-meta { display: flex; justify-content: space-between; margin-top: 9px; padding: 0 6px; }
+  .ld-status { font-weight: 800; font-size: 14px; color: #2a2140; }
+  .ld-pct { font-family: 'Luckiest Guy', sans-serif; font-size: 16px; color: #2a2140; }
+  .ld-err {
+    display: none; z-index: 1; flex-direction: column; align-items: center; gap: 12px;
+    background: #fff7e8; border: 3.5px solid #2a2140; border-radius: 18px; padding: 22px 30px;
+    box-shadow: 0 8px 0 rgba(42,33,64,0.35); max-width: min(480px, 86vw); text-align: center;
+  }
+  .ld-err h2 { font-family: 'Luckiest Guy', sans-serif; color: #f43f5e; font-size: 26px; letter-spacing: 1px; }
+  .ld-err p { font-size: 13px; color: #2a2140; opacity: 0.75; word-break: break-word; }
+  .ld-err button {
+    font-family: 'Luckiest Guy', sans-serif; font-size: 18px; letter-spacing: 1px;
+    background: #ffd93d; color: #2a2140; border: 3px solid #2a2140; border-radius: 12px;
+    padding: 10px 30px; cursor: pointer; box-shadow: 0 5px 0 #2a2140;
+  }
+  .ld-err button:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a2140; }
+  #loader.failed .ld-err { display: flex; }
+  #loader.failed .ld-barwrap, #loader.failed .ld-sub { display: none; }
+  .ld-tip { z-index: 1; font-size: 12.5px; font-weight: 700; color: rgba(42,33,64,0.65); letter-spacing: 0.4px; }
+</style>
+</head>
+<body>
+  <div id="game-root"></div>
+
+  <div id="loader">
+    <div class="ld-sun"></div>
+    <div class="ld-cloud c1"></div>
+    <div class="ld-cloud c2"></div>
+    <div class="ld-cloud c3"></div>
+    <div class="ld-title">FOOD SURVIVOR</div>
+    <div class="ld-sub">A FOOD-THEMED SURVIVAL ROGUELITE</div>
+    <div class="ld-barwrap">
+      <div class="ld-track"><div class="ld-fill" id="ld-fill"></div></div>
+      <div class="ld-meta">
+        <span class="ld-status" id="ld-status">Warming up the kitchen&hellip;</span>
+        <span class="ld-pct" id="ld-pct">0%</span>
+      </div>
+    </div>
+    <div class="ld-tip">WASD move &middot; aim with mouse &middot; hold LMB attack &middot; SPACE dash</div>
+    <div class="ld-err">
+      <h2>KITCHEN FIRE!</h2>
+      <p id="ld-err-msg">Something burned.</p>
+      <button onclick="window.location.reload()">RETRY</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var fill = document.getElementById('ld-fill');
+    var pctEl = document.getElementById('ld-pct');
+    var statusEl = document.getElementById('ld-status');
+    var loader = document.getElementById('loader');
+    var errMsg = document.getElementById('ld-err-msg');
+    var shown = 0, target = 0, ticker = null;
+
+    function tick() {
+      shown += (target - shown) * 0.18;
+      if (target - shown < 0.4) shown = target;
+      fill.style.width = shown.toFixed(1) + '%';
+      pctEl.textContent = Math.round(shown) + '%';
+      if (shown < target || target < 100) ticker = requestAnimationFrame(tick);
+    }
+    function setTarget(pct, status) {
+      target = pct;
+      if (status) statusEl.textContent = status;
+      if (!ticker) ticker = requestAnimationFrame(tick);
+    }
+    function fail(e) {
+      var msg = (e && (e.message || e)) + '';
+      errMsg.textContent = msg.length > 300 ? msg.slice(0, 300) + '...' : msg;
+      loader.classList.add('failed');
+      cancelAnimationFrame(ticker); ticker = null;
+      fill.style.width = '100%'; pctEl.textContent = 'ERR';
+      statusEl.textContent = 'The kitchen caught fire.';
+      console.error('[FOOD SURVIVOR] boot failed:', e);
+    }
+
+    window.__fsBoot = function (pct, status) { setTarget(pct, status); };
+    window.__fsFail = fail;
+
+    setTarget(6, 'Preheating the oven...');
+
+    var boot = import('./game/main.js')
+      .then(function (m) {
+        setTarget(38, 'Chopping fresh ingredients...');
+        return { m: m };
+      })
+      .then(function (ctx) {
+        var root = document.getElementById('game-root');
+        var game = new ctx.m.Game(root);           // sync: engine prerender + lobby UI + starts its own RAF
+        window.__FS = game;
+        setTarget(52, 'Firing up the sound system...');
+        // audio preloads 40+ mp3s; never let it block past 6.5s (missing files must not hang the game)
+        game.audio.onProgress = function (d, t) { setTarget(52 + 36 * (d / t), 'Loading sounds (' + d + '/' + t + ')...'); };
+        var audioReady = Promise.resolve(game.audio.init()).catch(function () {});
+        var timeout = new Promise(function (r) { setTimeout(r, 6500); });
+        return Promise.race([audioReady, timeout]).then(function () { return game; });
+      })
+      .then(function (game) {
+        setTarget(96, 'Plating up...');
+        return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(game); }); }); });
+      })
+      .then(function () {
+        setTarget(100, 'Ready!');
+        setTimeout(function () {
+          loader.classList.add('hide');
+          setTimeout(function () { loader.remove(); }, 500);
+        }, 260);
+      });
+
+    boot.catch(fail);
+    window.addEventListener('error', function (e) { if (!window.__FS_BOOTED && e.message && /module|import|fetch/i.test(e.message)) fail(e); });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "food-survivor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Food-themed top-down survival roguelite - pure Canvas2D, zero dependencies",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
