@@ -99,6 +99,15 @@ export class UI {
       </div>
       <div id="screens"></div>
       <div id="toast"></div>
+      <div id="touch-ui" class="hidden" aria-hidden="true">
+        <div id="joy"><div id="joy-knob"></div></div>
+        <div id="t-cluster">
+          <button class="tbtn t-dash" id="t-dash" aria-label="Dash">${icon('shoe', 30)}</button>
+          <button class="tbtn t-skill" id="t-skill" aria-label="Skill">${icon('shield', 30)}</button>
+          <button class="tbtn t-atk" id="t-atk" aria-label="Attack">${icon('fist', 44)}</button>
+          <button class="tbtn t-swap" id="t-swap" aria-label="Swap weapon">${icon('refresh', 22)}</button>
+        </div>
+      </div>
     `;
     this.screensEl = root.querySelector('#screens');
     this.floatersEl = root.querySelector('#floaters');
@@ -106,6 +115,7 @@ export class UI {
     this.bannerEl = root.querySelector('#banner');
     this.toastT = 0;
     this.bindHUD();
+    this.setupTouch();
   }
 
   // ---------- helpers ----------
@@ -126,10 +136,77 @@ export class UI {
     this.root.querySelector('#slot-1').addEventListener('click', () => g().setActiveSlot(1));
   }
 
+  // mobile touch controls: virtual joystick + attack/skill/dash/swap buttons
+  setupTouch() {
+    const el = this.root.querySelector('#touch-ui');
+    if (!el) return;
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    if (!isTouch) return;
+    document.body.classList.add('touch-mode');
+    el.classList.remove('hidden');
+    const g = () => this.game;
+    // --- joystick ---
+    const joy = el.querySelector('#joy'), knob = el.querySelector('#joy-knob');
+    const R = 50;
+    let pid = null;
+    const move = (e) => {
+      if (e.pointerId !== pid) return;
+      const r = joy.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2), dz = e.clientY - (r.top + r.height / 2);
+      const len = Math.hypot(dx, dz);
+      if (len > R) { dx = dx / len * R; dz = dz / len * R; }
+      knob.style.transform = `translate(${dx}px, ${dz}px)`;
+      g().touchInput.x = dx / R; g().touchInput.z = dz / R;
+      g().mouse.seen = true;
+    };
+    const start = (e) => {
+      e.preventDefault();
+      if (pid !== null) return;
+      pid = e.pointerId;
+      try { joy.setPointerCapture(pid); } catch (err) {}
+      move(e);
+    };
+    const end = (e) => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      knob.style.transform = 'translate(0px, 0px)';
+      g().touchInput.x = 0; g().touchInput.z = 0;
+    };
+    joy.addEventListener('pointerdown', start);
+    joy.addEventListener('pointermove', move);
+    joy.addEventListener('pointerup', end);
+    joy.addEventListener('pointercancel', end);
+    // --- hold buttons: attack / skill ---
+    const hold = (sel, key) => {
+      const b = el.querySelector(sel);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); g().mouse[key] = true; });
+      const off = () => { g().mouse[key] = false; b.classList.remove('on'); };
+      b.addEventListener('pointerup', off);
+      b.addEventListener('pointercancel', off);
+      b.addEventListener('lostpointercapture', off);
+    };
+    hold('#t-atk', 'down0');
+    hold('#t-skill', 'down2');
+    // --- tap buttons: dash / swap ---
+    el.querySelector('#t-dash').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (g().state === 'playing' && g().player) g().player.startDash();
+    });
+    el.querySelector('#t-swap').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const gg = g();
+      if (gg.state !== 'playing' || !gg.run) return;
+      const other = gg.activeSlot === 0 ? 1 : 0;
+      if (gg.run.weapons[other]) gg.setActiveSlot(other);
+    });
+  }
+
   showHUD(on) { this.hudEl.classList.toggle('hidden', !on); }
 
   updateHUD() {
     const g = this.game;
+    // touch controls visible only during active play (hidden under menus/overlays)
+    document.body.classList.toggle('playing', g.state === 'playing');
     if (!g.player) return;
     const p = g.player;
     const hpPct = Math.max(0, p.hp / p.maxHp);

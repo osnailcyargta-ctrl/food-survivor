@@ -1935,3 +1935,43 @@
   z-index: 3;
 }
 @keyframes evSweep { 0%, 100% { transform: translateX(-24%); opacity: 0.6; } 50% { transform: translateX(24%); opacity: 1; } }
+
+/* ---------- TOUCH CONTROLS (mobile) ---------- */
+#touch-ui { position: absolute; inset: 0; pointer-events: none; display: none; }
+body.touch-mode.playing #touch-ui { display: block; }
+#joy {
+  position: absolute; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 132px; height: 132px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(42,29,74,0.25), rgba(42,29,74,0.66));
+  border: 3px solid rgba(255,255,255,0.4);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.28);
+  pointer-events: auto; touch-action: none;
+}
+#joy-knob {
+  position: absolute; top: 50%; left: 50%;
+  width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe27a, #ff9d3c);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.14);
+  will-change: transform;
+}
+#t-cluster { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 172px; height: 172px; pointer-events: none; }
+.tbtn {
+  position: absolute; pointer-events: auto; touch-action: none;
+  border-radius: 50%; border: 3px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; color: #fff;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.4), inset 0 -6px 0 rgba(0,0,0,0.16);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease;
+}
+.tbtn:active, .tbtn.on { transform: scale(0.9); filter: brightness(1.18); }
+.t-atk  { right: 0;     bottom: 0;     width: 96px; height: 96px; background: radial-gradient(circle at 35% 28%, #ff8aa5, #f43f5e); }
+.t-skill{ right: 104px; bottom: 2px;   width: 66px; height: 66px; background: radial-gradient(circle at 35% 28%, #7dd3fc, #0ea5e9); }
+.t-dash { right: 6px;   bottom: 104px; width: 66px; height: 66px; background: radial-gradient(circle at 35% 28%, #d9f99d, #84cc16); }
+.t-swap { right: 104px; bottom: 76px;  width: 48px; height: 48px; background: radial-gradient(circle at 35% 28%, #ddd6fe, #8b5cf6); }
+/* keep HUD slots + pause reachable above the touch controls */
+body.touch-mode.playing .hud-bottom { bottom: 200px; }
+body.touch-mode .slot-num { display: none; }
+canvas { touch-action: none; }

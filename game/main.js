@@ -57,6 +57,9 @@ export class Game {
     this.shieldMesh = null;
     this.lobby = { charId: 'chefEgg', weaponId: 'fries', chapterId: 1 };
     this.keys = {};
+    // touch controls (mobile): joystick vector + touch capability flag
+    this.touchInput = { x: 0, z: 0 };
+    this.touchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
     this.shopState = null;
     this.mouse = { sx: 0, sy: 0, down0: false, down2: false, seen: false };
     this.mouseWorld = { x: 3, z: 0 };
@@ -164,9 +167,24 @@ export class Game {
     if (this.keys['KeyS'] || this.keys['ArrowDown']) z += 1;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) x -= 1;
     if (this.keys['KeyD'] || this.keys['ArrowRight']) x += 1;
+    // mobile joystick vector merges with keyboard
+    if (this.touchInput.x || this.touchInput.z) { x += this.touchInput.x; z += this.touchInput.z; }
     const len = Math.hypot(x, z);
     if (len > 1) { x /= len; z /= len; }
     return { x, z, lengthSq() { return this.x * this.x + this.z * this.z; } };
+  }
+
+  // closest living enemy to the player (mobile auto-aim)
+  nearestEnemy(maxDist) {
+    if (!this.player) return null;
+    let best = null, bd = maxDist * maxDist;
+    for (const e of this.enemies) {
+      if (!e || e.hp <= 0) continue;
+      const dx = e.pos.x - this.player.pos.x, dz = e.pos.z - this.player.pos.z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = e; }
+    }
+    return best;
   }
 
   // ---------------- RUN LIFECYCLE ----------------
@@ -1052,6 +1070,20 @@ export class Game {
       this.player.aim = Math.round(rawAim / SNAP) * SNAP;
       const pdx = this.mouseWorld.x - this.player.pos.x;
       if (Math.abs(pdx) > 0.1) this.player.visFlip = pdx < 0 ? -1 : 1;
+    }
+    // touch aim: auto-aim nearest enemy while attacking, face walk direction otherwise
+    if (this.touchMode && this.state === 'playing') {
+      if (this.mouse.down0 || this.mouse.down2) {
+        const t = this.nearestEnemy(999);
+        if (t) this.mouseWorld = { x: t.pos.x, z: t.pos.z };
+        else if (this.touchInput.x || this.touchInput.z) this.mouseWorld = { x: this.player.pos.x + this.touchInput.x * 9, z: this.player.pos.z + this.touchInput.z * 9 };
+        const rawAim = Math.atan2(this.mouseWorld.x - this.player.pos.x, this.mouseWorld.z - this.player.pos.z);
+        this.player.aim = Math.round(rawAim / (Math.PI / 8)) * (Math.PI / 8);
+        const adx = this.mouseWorld.x - this.player.pos.x;
+        if (Math.abs(adx) > 0.1) this.player.visFlip = adx < 0 ? -1 : 1;
+      } else if (this.touchInput.x || this.touchInput.z) {
+        this.player.visFlip = this.touchInput.x < -0.05 ? -1 : (this.touchInput.x > 0.05 ? 1 : this.player.visFlip);
+      }
     }
     // per-weapon custom cursor
     const curW = this.run.weapons[this.activeSlot];
