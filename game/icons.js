@@ -289,6 +289,17 @@ const ICONS = {
   play: `<path d="M14 8 L40 24 L14 40 Z" fill="${C.green}" ${S}/>`,
   sound: `<path d="M8 20 H16 L26 10 V38 L16 28 H8 Z" fill="${C.cream}" ${S}/>
     <path d="M32 18 Q38 24 32 30" fill="none" ${S}/>`,
+  gear: `<circle cx="24" cy="24" r="8.5" fill="none" ${S}/>
+    <g fill="${C.cream}" ${S}>
+      <rect x="20.8" y="4.5" width="6.4" height="9" rx="2.2"/>
+      <rect x="20.8" y="34.5" width="6.4" height="9" rx="2.2"/>
+      <rect x="4.5" y="20.8" width="9" height="6.4" rx="2.2"/>
+      <rect x="34.5" y="20.8" width="9" height="6.4" rx="2.2"/>
+      <rect x="20.8" y="4.5" width="6.4" height="9" rx="2.2" transform="rotate(45 24 24)"/>
+      <rect x="20.8" y="34.5" width="6.4" height="9" rx="2.2" transform="rotate(45 24 24)"/>
+      <rect x="4.5" y="20.8" width="9" height="6.4" rx="2.2" transform="rotate(45 24 24)"/>
+      <rect x="34.5" y="20.8" width="9" height="6.4" rx="2.2" transform="rotate(45 24 24)"/>
+    </g>`,
   wave: `<path d="M14 42 V8" ${S} fill="none"/>
     <path d="M14 10 L40 16 L14 24 Z" fill="${C.red}" ${S}/>`,
   ghost: `<path d="M10 42 V22 Q10 8 24 8 Q38 8 38 22 V42 L32 36 L26 42 L24 37 L18 42 L14 37 Z" fill="${C.cream}" ${S}/>

@@ -99,7 +99,7 @@ export class UI {
       </div>
       <div id="screens"></div>
       <div id="toast"></div>
-      <div id="touch-ui" class="hidden" aria-hidden="true">
+      <div id="touch-ui" aria-hidden="true">
         <div id="joy"><div id="joy-knob"></div></div>
         <div id="t-cluster">
           <button class="tbtn t-dash" id="t-dash" aria-label="Dash">${icon('shoe', 30)}</button>
@@ -136,14 +136,12 @@ export class UI {
     this.root.querySelector('#slot-1').addEventListener('click', () => g().setActiveSlot(1));
   }
 
-  // mobile touch controls: virtual joystick + attack/skill/dash/swap buttons
+  // touch controls: always wired, visibility driven by the SETTINGS toggle (default off)
   setupTouch() {
     const el = this.root.querySelector('#touch-ui');
     if (!el) return;
-    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
-    if (!isTouch) return;
-    document.body.classList.add('touch-mode');
     el.classList.remove('hidden');
+    this.applyTouchSetting();
     const g = () => this.game;
     // --- joystick ---
     const joy = el.querySelector('#joy'), knob = el.querySelector('#joy-knob');
@@ -524,6 +522,7 @@ export class UI {
               <div class="lb-btnrow">
                 <button class="btn btn-purple" id="btn-gacha">${icon('capsule', 22)} GACHA</button>
                 <button class="btn btn-cyan" id="btn-cookex">${icon('book', 22)} COOKEX</button>
+                <button class="btn btn-dark" id="btn-settings">${icon('gear', 22)} SETTINGS</button>
               </div>
               <button class="btn btn-yellow lb-start" id="btn-start">${icon('play', 24)} START RUN</button>
             </div>
@@ -571,6 +570,7 @@ export class UI {
       }));
     this.screensEl.querySelector('#btn-gacha').addEventListener('click', () => { g.audio.play('ui_open'); this.renderGacha(); });
     this.screensEl.querySelector('#btn-cookex').addEventListener('click', () => { g.audio.play('ui_open'); this.renderCookex(); });
+    this.screensEl.querySelector('#btn-settings').addEventListener('click', () => { g.audio.play('ui_open'); this.renderSettings(); });
     this.screensEl.querySelector('#btn-start').addEventListener('click', () => g.startRun());
     this.screensEl.querySelector('#btn-sound').addEventListener('click', () => {
       const st = store.load(); st.sound = !st.sound; st.music = st.sound; store.save();
@@ -583,6 +583,40 @@ export class UI {
       g.audio.play('p_gem', { vol: 0.9 });
       g._bankToast = 0;
     }
+  }
+
+  // ---------- SETTINGS ----------
+  renderSettings() {
+    const g = this.game;
+    const on = !!store.load().touchUI;
+    this.clearScreens();
+    this.setScreen('overlay');
+    this.screensEl.innerHTML = `
+      <div class="modal">
+        <div class="modal-title" style="--c:#FFD93D">${icon('gear', 26)} SETTINGS</div>
+        <div class="set-row">
+          <div class="set-info">
+            <div class="set-name">TOUCH CONTROLS</div>
+            <div class="set-desc">On-screen joystick + ATK / SKILL / DASH / SWAP buttons for phones and tablets. Keyboard (WASD) always stays active either way, so emulators can leave this off.</div>
+          </div>
+          <button class="set-toggle ${on ? 'on' : ''}" id="btn-touch-toggle">${on ? 'ON' : 'OFF'}</button>
+        </div>
+        <div class="lobby-actions"><button class="btn btn-cyan" id="btn-set-back">BACK</button></div>
+      </div>`;
+    this.screensEl.querySelector('#btn-touch-toggle').addEventListener('click', () => {
+      const st = store.load();
+      st.touchUI = !st.touchUI; store.save();
+      this.applyTouchSetting();
+      g.audio.play('ui_click');
+      this.renderSettings();
+    });
+    this.screensEl.querySelector('#btn-set-back').addEventListener('click', () => { g.audio.play('ui_click'); this.renderLobby(); });
+  }
+
+  applyTouchSetting() {
+    const on = !!store.load().touchUI;
+    document.body.classList.toggle('touch-on', on);
+    if (this.game) this.game.touchMode = on;
   }
 
   // ---------- GACHA ----------

@@ -57,9 +57,9 @@ export class Game {
     this.shieldMesh = null;
     this.lobby = { charId: 'chefEgg', weaponId: 'fries', chapterId: 1 };
     this.keys = {};
-    // touch controls (mobile): joystick vector + touch capability flag
+    // touch controls (mobile): joystick vector; visibility + auto-aim driven by the SETTINGS toggle
     this.touchInput = { x: 0, z: 0 };
-    this.touchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    this.touchMode = !!store.load().touchUI;
     this.shopState = null;
     this.mouse = { sx: 0, sy: 0, down0: false, down2: false, seen: false };
     this.mouseWorld = { x: 3, z: 0 };

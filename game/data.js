@@ -393,6 +393,7 @@ const DEFAULT_SAVE = {
   evolved: [],                  // weaponIds that have evolved/ripened
   bestiary: {},                 // enemyId -> { k: kills, f: discovered }
   sound: true, music: true,
+  touchUI: false,               // on-screen touch controls (joystick + buttons) — toggled in SETTINGS, default off
 };
 export const store = {
   data: null,

@@ -1938,7 +1938,7 @@
 
 /* ---------- TOUCH CONTROLS (mobile) ---------- */
 #touch-ui { position: absolute; inset: 0; pointer-events: none; display: none; }
-body.touch-mode.playing #touch-ui { display: block; }
+body.touch-on.playing #touch-ui { display: block; }
 #joy {
   position: absolute; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   width: 132px; height: 132px; border-radius: 50%;
@@ -1972,6 +1972,28 @@ body.touch-mode.playing #touch-ui { display: block; }
 .t-dash { right: 6px;   bottom: 104px; width: 66px; height: 66px; background: radial-gradient(circle at 35% 28%, #d9f99d, #84cc16); }
 .t-swap { right: 104px; bottom: 76px;  width: 48px; height: 48px; background: radial-gradient(circle at 35% 28%, #ddd6fe, #8b5cf6); }
 /* keep HUD slots + pause reachable above the touch controls */
-body.touch-mode.playing .hud-bottom { bottom: 200px; }
-body.touch-mode .slot-num { display: none; }
+body.touch-on.playing .hud-bottom { bottom: 200px; }
+body.touch-on .slot-num { display: none; }
 canvas { touch-action: none; }
+
+/* ---------- SETTINGS MODAL ---------- */
+.set-row {
+  display: flex; align-items: center; gap: 18px;
+  background: rgba(42,33,64,0.55);
+  border: 3px solid var(--ink); border-radius: 18px;
+  padding: 16px 18px; margin: 10px 0 18px; text-align: left;
+}
+.set-info { flex: 1; min-width: 0; }
+.set-name { font-family: var(--font-display), 'Luckiest Guy', sans-serif; font-size: 22px; color: var(--cream); letter-spacing: 0.5px; }
+.set-desc { font-size: 13.5px; color: #CFC6E8; line-height: 1.5; margin-top: 5px; }
+.set-toggle {
+  min-width: 96px; height: 58px; border-radius: 16px;
+  border: 3px solid var(--ink);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 24px; color: #FFF7E8;
+  background: #6B6390; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.28);
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.set-toggle:active { transform: scale(0.94); }
+.set-toggle.on { background: #9BE24B; color: #2A2140; text-shadow: none; filter: drop-shadow(0 0 10px rgba(155,226,75,0.45)); }
