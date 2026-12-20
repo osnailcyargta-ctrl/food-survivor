@@ -193,6 +193,8 @@ export class Game {
       takenWuniques: [],       // weapon unique skill ids taken this run (max 2)
       waveOffers: null,
       firstWave: true,
+      purchases: 0,            // stat upgrades bought in shops this run -> drives the price curve
+      gemsBanked: false,       // gemsEarned already added to the meta save
     };
     this.run.weapons[0].attach();
     this.uniques = new Set();
@@ -206,8 +208,6 @@ export class Game {
     this.state = 'playing';
     this.ui.clearScreens();
     this.ui.showHUD(true);
-    this.ui.showHint(this.lobby.chapterId === 1);
-    setTimeout(() => this.ui.showHint(false), 6000);
     // first wave: gentle intro
     const first = chapterDef.endless ? { ...makeWaveOffers(this, chapterDef, 0)[0] } : { id: 'intro', name: 'FIRST COURSE', color: '#9BE24B', icon: 'burger', difficulty: 1, desc: 'Warm up the kitchen!', risk: 'Easy', duration: 28, coins: 12, xpBonus: 0, hpMul: 0.9, dmgMul: 0.9, pool: chapterDef.pool.slice(0, 3), rate: 1.0, rateMax: 12 };
     this.ui.showBanner('WAVE 1', first.name, first.color || '#FFD93D');
@@ -227,6 +227,17 @@ export class Game {
   }
 
   toLobby() {
+    // quitting mid-run still banks every gem earned this run (bestiary discoveries, elites, endless milestones)
+    if (this.run && !this.run.gemsBanked) {
+      const earned = Math.round(this.run.gemsEarned);
+      if (earned > 0) {
+        const s = store.load();
+        s.gems += earned;
+        store.save();
+        this._bankToast = earned;
+      }
+      this.run.gemsBanked = true;
+    }
     this.clearEntities();
     this.run = null;
     this.state = 'lobby';
@@ -438,6 +449,7 @@ export class Game {
         kind: 'stat', item: su, weight: su.rarity === 'rare' ? 6 : 11,
         name: su.name, desc: su.desc + ' ' + su.fmt, icon: su.icon, color: '#FF5E8A',
         rarity: su.rarity, effectText: su.fmt + ' · STACKS',
+        owned: this.player.upgrades[su.id] || 0,
       });
     }
     const ownedGeneral = this.run.uniques.filter(u => GENERAL_UNIQUES.some(g => g.id === u)).length;
@@ -595,7 +607,7 @@ export class Game {
 
   openShop() {
     const offers = this.makeShopOffers();
-    this.shopState = { offers, sold: [] };
+    this.shopState = { offers, sold: [], rerolls: 0 };
     this.state = 'shop';
     this.ui.renderShop(offers, []);
   }
@@ -609,8 +621,8 @@ export class Game {
     }
     for (const si of SHOP_ITEMS) pool.push({ kind: 'item', item: si, weight: si.kind === 'heal40' || si.kind === 'healFull' ? 2.2 : 1.8, price: si.price });
     for (const su of STAT_UPGRADES) {
-      const stacks = this.player.upgrades[su.id] || 0;
-      pool.push({ kind: 'stat', item: su, weight: 1.6, price: 30 + stacks * 12, name: su.name, desc: su.desc + ' ' + su.fmt, icon: su.icon, color: '#FF5E8A' });
+      // price is computed LIVE from stacks + total purchases (see priceFor)
+      pool.push({ kind: 'stat', item: su, weight: 1.6, price: this.priceFor({ kind: 'stat', item: su }), name: su.name, desc: su.desc + ' ' + su.fmt, icon: su.icon, color: '#FF5E8A' });
     }
     const offers = [];
     const used = new Set();
@@ -632,11 +644,30 @@ export class Game {
     return offers;
   }
 
+  // ---------------- SHOP ECONOMY ----------------
+  // STEEP CURVE: every stat upgrade you buy makes the NEXT one pricier, both per-stat
+  // (x1.5 per stack) and globally (x1.07 per purchase this run). Buy more -> pay way more.
+  priceFor(o) {
+    if (o.kind === 'stat') {
+      const stacks = this.player ? (this.player.upgrades[o.item.id] || 0) : 0;
+      const global = this.run ? Math.pow(1.07, this.run.purchases || 0) : 1;
+      return Math.max(15, Math.round(30 * Math.pow(1.5, stacks) * global));
+    }
+    return o.price;
+  }
+
+  // rerolls get pricier WITHIN a shop session (resets on the next shop)
+  rerollCost() {
+    const n = this.shopState ? (this.shopState.rerolls || 0) : 0;
+    return Math.round(12 * Math.pow(1.5, n));
+  }
+
   buyShopItem(i) {
     const st = this.shopState;
     if (!st || !st.offers[i] || st.sold.includes(st.offers[i].id)) { this.audio.play('ui_error', { vol: 0.5 }); return; }
     const o = st.offers[i];
-    if (this.run.money < o.price) { this.audio.play('ui_error', { vol: 0.6 }); this.ui.toast('NOT ENOUGH COINS'); return; }
+    const price = this.priceFor(o);   // live price so buying one upgrade raises the others right away
+    if (this.run.money < price) { this.audio.play('ui_error', { vol: 0.6 }); this.ui.toast('NOT ENOUGH COINS'); return; }
     this.ui.lastBoughtId = o.id;
     const p = this.player;
     if (o.kind === 'secondary') {
@@ -659,19 +690,25 @@ export class Game {
       }
     } else if (o.kind === 'stat') {
       p.addUpgrade(o.item.id);
+      this.run.purchases = (this.run.purchases || 0) + 1;
+      const stacks = p.upgrades[o.item.id] || 0;
+      this.ui.toast(o.item.name + ' ×' + stacks + ' — NEXT: ' + this.priceFor(o) + ' COINS');
     }
-    this.run.money -= o.price;
+    this.run.money -= price;
     st.sold.push(o.id);
     this.audio.play('ui_buy', { vol: 0.9 });
     this.ui.renderShop(st.offers, st.sold);
   }
 
   rerollShop() {
-    if (this.run.money < 12) { this.audio.play('ui_error'); this.ui.toast('NOT ENOUGH COINS'); return; }
-    this.run.money -= 12;
+    const cost = this.rerollCost();
+    if (this.run.money < cost) { this.audio.play('ui_error'); this.ui.toast('NOT ENOUGH COINS'); return; }
+    this.run.money -= cost;
+    this.shopState.rerolls = (this.shopState.rerolls || 0) + 1;
     this.audio.play('ui_buy', { vol: 0.7 });
     const offers = this.makeShopOffers();
-    this.shopState = { offers, sold: [] };
+    this.shopState.offers = offers;
+    this.shopState.sold = [];
     this.ui.renderShop(offers, []);
   }
 
@@ -895,6 +932,7 @@ export class Game {
     s.chaptersCleared = Math.max(s.chaptersCleared, chapter.id);
     const gems = chapter.gemReward + this.run.gemsEarned;
     s.gems += gems;
+    this.run.gemsBanked = true;
     store.save();
     this.state = 'victory';
     this.audio.stopLoop && this.audio.music('music_lobby');
@@ -919,6 +957,7 @@ export class Game {
   showGameOver() {
     const s = store.load();
     s.gems += this.run.gemsEarned;
+    this.run.gemsBanked = true;
     store.save();
     this.state = 'gameover';
     this.ui.showHUD(false);

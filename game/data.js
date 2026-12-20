@@ -178,60 +178,60 @@ export const ENEMY_INFO = {
 // ---------------- WEAPON-SPECIFIC UNIQUE SKILLS (2 per weapon) ----------------
 export const WEAPON_UNIQUES = {
   fries: [
-    { id: 'tripleImpaler', name: 'TRIPLE IMPALER', icon: 'sword', desc: 'Every 3rd slash becomes a powerful thrust that pierces enemies in a line.' },
-    { id: 'fryNado', name: 'FRY-NADO', icon: 'leaf', desc: 'Every 5th slash summons a spinning fry tornado that orbits you for 3s, shredding everything it touches.' },
+    { id: 'tripleImpaler', name: 'TRIPLE IMPALER', icon: 'trident', desc: 'Every 3rd slash becomes a powerful thrust that pierces enemies in a line.' },
+    { id: 'fryNado', name: 'FRY-NADO', icon: 'tornado', desc: 'Every 5th slash summons a spinning fry tornado that orbits you for 3s, shredding everything it touches.' },
   ],
   cherry: [
-    { id: 'cherryCluster', name: 'CHERRY CLUSTER', icon: 'cherry', desc: 'Explosions split into 5 smaller cherry bomblets.' },
-    { id: 'sugarSkyfall', name: 'SUGAR SKYFALL', icon: 'star', desc: 'Every 3rd throw calls 3 cherries raining from the sky around your target.' },
+    { id: 'cherryCluster', name: 'CHERRY CLUSTER', icon: 'cherrySplit', desc: 'Explosions split into 5 smaller cherry bomblets.' },
+    { id: 'sugarSkyfall', name: 'SUGAR SKYFALL', icon: 'skyFall', desc: 'Every 3rd throw calls 3 cherries raining from the sky around your target.' },
   ],
   melon: [
-    { id: 'seedStorm', name: 'SEED STORM', icon: 'melon', desc: 'Every 8th shot fires a huge burst of 12 seeds.' },
-    { id: 'melonRoller', name: 'MELON ROLLER', icon: 'apple', desc: 'Every 10th shot rolls a giant watermelon slice through the field, bowling over everything in its path.' },
+    { id: 'seedStorm', name: 'SEED STORM', icon: 'seedBurst', desc: 'Every 8th shot fires a huge burst of 12 seeds.' },
+    { id: 'melonRoller', name: 'MELON ROLLER', icon: 'melonSlice', desc: 'Every 10th shot rolls a giant watermelon slice through the field, bowling over everything in its path.' },
   ],
   banana: [
-    { id: 'bananaOvercharge', name: 'BANANA OVERCHARGE', icon: 'banana', desc: 'Fully charged shots deal +60% damage in a bigger blast radius.' },
-    { id: 'peelMinefield', name: 'PEEL MINEFIELD', icon: 'shoe', desc: 'Blasts scatter banana peels on the ground. Enemies that step on one slip and are stunned.' },
+    { id: 'bananaOvercharge', name: 'BANANA OVERCHARGE', icon: 'bananaNuke', desc: 'Fully charged shots deal +60% damage in a bigger blast radius.' },
+    { id: 'peelMinefield', name: 'PEEL MINEFIELD', icon: 'peel', desc: 'Blasts scatter banana peels on the ground. Enemies that step on one slip and are stunned.' },
   ],
   frosty: [
-    { id: 'absoluteZero', name: 'ABSOLUTE ZERO', icon: 'frosty', desc: 'Frozen enemies stay frozen longer and take +30% damage.' },
-    { id: 'glacialWave', name: 'GLACIAL WAVE', icon: 'wave', desc: 'Every slam releases an expanding frost shockwave that chills and damages everything it passes.' },
+    { id: 'absoluteZero', name: 'ABSOLUTE ZERO', icon: 'snowflake', desc: 'Frozen enemies stay frozen longer and take +30% damage.' },
+    { id: 'glacialWave', name: 'GLACIAL WAVE', icon: 'frostWave', desc: 'Every slam releases an expanding frost shockwave that chills and damages everything it passes.' },
   ],
   popcorn: [
-    { id: 'popcornFrenzy', name: 'POPCORN FRENZY', icon: 'popcorn', desc: 'Pop explosions scatter 2 extra auto-targeting kernels.' },
-    { id: 'butterfire', name: 'BUTTERFIRE', icon: 'drink', desc: 'Pops splatter melted butter puddles that melt enemies over time and slow them down.' },
+    { id: 'popcornFrenzy', name: 'POPCORN FRENZY', icon: 'kernelPop', desc: 'Pop explosions scatter 2 extra auto-targeting kernels.' },
+    { id: 'butterfire', name: 'BUTTERFIRE', icon: 'butterCube', desc: 'Pops splatter melted butter puddles that melt enemies over time and slow them down.' },
   ],
   cheese: [
-    { id: 'extraMature', name: 'EXTRA MATURE', icon: 'cheese', desc: 'Bolts pierce infinitely and grow sharper (+25% damage).' },
-    { id: 'explosiveArrows', name: 'EXPLOSIVE ARROWS', icon: 'arrow', desc: 'Every 3rd bolt is a red explosive arrow: it detonates at max range or when out of pierce, burning everything in the blast.' },
+    { id: 'extraMature', name: 'EXTRA MATURE', icon: 'cheeseShard', desc: 'Bolts pierce infinitely and grow sharper (+25% damage).' },
+    { id: 'explosiveArrows', name: 'EXPLOSIVE ARROWS', icon: 'boomArrow', desc: 'Every 3rd bolt is a red explosive arrow: it detonates at max range or when out of pierce, burning everything in the blast.' },
   ],
   chili: [
-    { id: 'infernoSauce', name: 'INFERNO SAUCE', icon: 'fire', desc: 'Burning enemies catch nearby enemies on fire.' },
-    { id: 'flashpoint', name: 'FLASHPOINT', icon: 'bolt', desc: 'Burning enemies that die detonate in a fiery nova, spreading even more fire.' },
+    { id: 'infernoSauce', name: 'INFERNO SAUCE', icon: 'sauceFire', desc: 'Burning enemies catch nearby enemies on fire.' },
+    { id: 'flashpoint', name: 'FLASHPOINT', icon: 'nova', desc: 'Burning enemies that die detonate in a fiery nova, spreading even more fire.' },
   ],
 };
 
 // ---------------- GENERAL UNIQUE SKILLS ----------------
 export const GENERAL_UNIQUES = [
-  { id: 'vampiric', name: 'VAMPIRIC APPETITE', icon: 'ghost', desc: 'Heal for 3% of all damage you deal.', rarity: 'epic' },
-  { id: 'companion', name: 'FOOD COMPANION', icon: 'drone', desc: 'Summons a loyal pizza slice that fights by your side.', rarity: 'epic' },
-  { id: 'berserk', name: 'BERSERK MODE', icon: 'fist', desc: 'Below 25% HP: +40% attack speed and +20% damage.', rarity: 'rare' },
-  { id: 'lastStand', name: 'LAST STAND', icon: 'shieldSm', desc: 'When 4+ enemies surround you: take 30% less damage.', rarity: 'rare' },
-  { id: 'adrenaline', name: 'ADRENALINE RUSH', icon: 'bolt', desc: 'Killing an elite grants +40% move speed for 4 seconds.', rarity: 'rare' },
+  { id: 'vampiric', name: 'VAMPIRIC APPETITE', icon: 'fang', desc: 'Heal for 3% of all damage you deal.', rarity: 'epic' },
+  { id: 'companion', name: 'FOOD COMPANION', icon: 'pizzaPet', desc: 'Summons a loyal pizza slice that fights by your side.', rarity: 'epic' },
+  { id: 'berserk', name: 'BERSERK MODE', icon: 'rageFist', desc: 'Below 25% HP: +40% attack speed and +20% damage.', rarity: 'rare' },
+  { id: 'lastStand', name: 'LAST STAND', icon: 'fortShield', desc: 'When 4+ enemies surround you: take 30% less damage.', rarity: 'rare' },
+  { id: 'adrenaline', name: 'ADRENALINE RUSH', icon: 'adrenSyringe', desc: 'Killing an elite grants +40% move speed for 4 seconds.', rarity: 'rare' },
 ];
 
 // ---------------- STAT UPGRADES ----------------
 export const STAT_UPGRADES = [
-  { id: 'strongArm', name: 'STRONG ARM', icon: 'fist', desc: 'Weapon damage', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'dmg' },
-  { id: 'swiftHands', name: 'SWIFT HANDS', icon: 'bolt', desc: 'Attack speed', value: 0.12, fmt: '+12%', rarity: 'common', stat: 'atkSpeed' },
-  { id: 'ironStomach', name: 'IRON STOMACH', icon: 'apple', desc: 'Max HP', value: 20, fmt: '+20', rarity: 'common', stat: 'maxHp' },
-  { id: 'naturalRecovery', name: 'NATURAL RECOVERY', icon: 'leaf', desc: 'HP regeneration', value: 1.2, fmt: '+1.2/s', rarity: 'common', stat: 'regen' },
-  { id: 'quickFeet', name: 'QUICK FEET', icon: 'shoe', desc: 'Move speed', value: 0.08, fmt: '+8%', rarity: 'common', stat: 'speed' },
-  { id: 'sharpInstincts', name: 'SHARP INSTINCTS', icon: 'target', desc: 'Crit chance', value: 0.06, fmt: '+6%', rarity: 'rare', stat: 'crit' },
-  { id: 'luckyAppetite', name: 'LUCKY APPETITE', icon: 'clover', desc: 'XP gain', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'xpGain' },
-  { id: 'extendedReach', name: 'EXTENDED REACH', icon: 'arrow', desc: 'Weapon range', value: 0.1, fmt: '+10%', rarity: 'common', stat: 'range' },
-  { id: 'thickSkin', name: 'THICK SKIN', icon: 'shieldSm', desc: 'Armor', value: 2, fmt: '+2', rarity: 'rare', stat: 'armor' },
-  { id: 'greedyAppetite', name: 'GREEDY APPETITE', icon: 'money', desc: 'Coins from kills', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'moneyGain' },
+  { id: 'strongArm', name: 'STRONG ARM', icon: 'armStrong', desc: 'Weapon damage', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'dmg' },
+  { id: 'swiftHands', name: 'SWIFT HANDS', icon: 'swiftHands', desc: 'Attack speed', value: 0.12, fmt: '+12%', rarity: 'common', stat: 'atkSpeed' },
+  { id: 'ironStomach', name: 'IRON STOMACH', icon: 'ironBelly', desc: 'Max HP', value: 20, fmt: '+20', rarity: 'common', stat: 'maxHp' },
+  { id: 'naturalRecovery', name: 'NATURAL RECOVERY', icon: 'regenLeaf', desc: 'HP regeneration', value: 1.2, fmt: '+1.2/s', rarity: 'common', stat: 'regen' },
+  { id: 'quickFeet', name: 'QUICK FEET', icon: 'wingShoe', desc: 'Move speed', value: 0.08, fmt: '+8%', rarity: 'common', stat: 'speed' },
+  { id: 'sharpInstincts', name: 'SHARP INSTINCTS', icon: 'critEye', desc: 'Crit chance', value: 0.06, fmt: '+6%', rarity: 'rare', stat: 'crit' },
+  { id: 'luckyAppetite', name: 'LUCKY APPETITE', icon: 'xpStar', desc: 'XP gain', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'xpGain' },
+  { id: 'extendedReach', name: 'EXTENDED REACH', icon: 'rangeScope', desc: 'Weapon range', value: 0.1, fmt: '+10%', rarity: 'common', stat: 'range' },
+  { id: 'thickSkin', name: 'THICK SKIN', icon: 'armorPlate', desc: 'Armor', value: 2, fmt: '+2', rarity: 'rare', stat: 'armor' },
+  { id: 'greedyAppetite', name: 'GREEDY APPETITE', icon: 'moneyBag', desc: 'Coins from kills', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'moneyGain' },
 ];
 
 // ---------------- CHARACTERS ----------------
@@ -373,9 +373,9 @@ export const CHAPTERS = [
 // ---------------- SHOP EXTRA ITEMS ----------------
 export const SHOP_ITEMS = [
   { id: 'burger', name: 'MEGA BURGER', icon: 'burger', color: '#FF9D3C', desc: 'Heal 40% of max HP instantly.', price: 24, kind: 'heal40' },
-  { id: 'juice', name: 'JUICE BOX', icon: 'drink', color: '#4CD7E8', desc: 'Fully restore HP.', price: 55, kind: 'healFull' },
-  { id: 'shake', name: 'PROTEIN SHAKE', icon: 'drink', color: '#FFD93D', desc: '+15% damage for this run.', price: 42, kind: 'stat', stat: 'dmg', value: 0.15, fmt: '+15% DMG' },
-  { id: 'espresso', name: 'ESPRESSO', icon: 'bolt', color: '#F43F5E', desc: '+12% attack speed for this run.', price: 42, kind: 'stat', stat: 'atkSpeed', value: 0.12, fmt: '+12% SPD' },
+  { id: 'juice', name: 'JUICE BOX', icon: 'juiceBox', color: '#4CD7E8', desc: 'Fully restore HP.', price: 55, kind: 'healFull' },
+  { id: 'shake', name: 'PROTEIN SHAKE', icon: 'shakeBottle', color: '#FFD93D', desc: '+15% damage for this run.', price: 42, kind: 'stat', stat: 'dmg', value: 0.15, fmt: '+15% DMG' },
+  { id: 'espresso', name: 'ESPRESSO', icon: 'espresso', color: '#F43F5E', desc: '+12% attack speed for this run.', price: 42, kind: 'stat', stat: 'atkSpeed', value: 0.12, fmt: '+12% SPD' },
   { id: 'magnet', name: 'SNACK MAGNET', icon: 'magnet', color: '#F43F5E', desc: '+60% pickup range for this run.', price: 30, kind: 'stat', stat: 'magnet', value: 0.6, fmt: '+60% MAGNET' },
   { id: 'clover', name: 'LUCKY CLOVER', icon: 'clover', color: '#9BE24B', desc: '+10% crit chance for this run.', price: 38, kind: 'stat', stat: 'crit', value: 0.10, fmt: '+10% CRIT' },
 ];

@@ -1,4 +1,21 @@
 /* FOOD SURVIVOR - cartoon UI matching reference art style */
+
+/* ---------- BUNDLED FONTS (were shipped but never wired up!) ---------- */
+@font-face {
+  font-family: 'Luckiest Guy';
+  src: url('../fonts/luckiest-guy.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ink: #2a2140;
   --navy: #241e44;
@@ -1331,3 +1348,590 @@
 }
 #screens.overlay .modal::-webkit-scrollbar { width: 10px; }
 #screens.overlay .modal::-webkit-scrollbar-thumb { background: rgba(255,217,61,0.55); border-radius: 6px; }
+
+/* ============================================================
+   UPDATE PACK 3: "100x COOLER" pass
+   glossy chips, sheen buttons, animated lobby sky, mission
+   briefing, rarity auras, per-weapon EVOLVE cutscenes
+   ============================================================ */
+
+/* ---------- GLOSSY ECON CHIPS (were never styled before) ---------- */
+.econ-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0.06) 55%),
+    var(--navy);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 6px 18px 6px 14px;
+  color: var(--cream);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 17px; letter-spacing: 1px;
+  box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.22);
+  text-shadow: 0 2.5px 0 rgba(0,0,0,0.45);
+}
+.econ-chip b { color: var(--yellow); }
+.econ-chip svg { filter: drop-shadow(0 2px 0 rgba(0,0,0,0.4)); }
+.econ-chip.big { font-size: 21px; padding: 9px 24px 9px 18px; }
+
+/* ---------- SHEEN-SWEEP BUTTONS ---------- */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: '';
+  position: absolute; top: -6px; bottom: -6px; left: -70%;
+  width: 44%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  transition: left 0.42s ease;
+  pointer-events: none;
+}
+.btn:hover::after { left: 138%; }
+.btn.disabled::after { display: none; }
+
+/* ---------- LOBBY SKY: sun, drifting clouds, floating food ---------- */
+.lb-sun {
+  position: absolute; top: -170px; right: -170px;
+  width: 440px; height: 440px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,236,150,0.95) 0%, rgba(255,217,61,0.4) 42%, rgba(255,217,61,0) 68%);
+  animation: sunPulse 5s ease-in-out infinite;
+  z-index: 0; pointer-events: none;
+}
+.lb-sun::before {
+  content: '';
+  position: absolute; inset: -130px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,255,255,0.16) 0deg 9deg, rgba(255,255,255,0) 9deg 23deg);
+  animation: sunSpin 46s linear infinite;
+  filter: blur(2px);
+}
+@keyframes sunSpin { to { transform: rotate(360deg); } }
+@keyframes sunPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+#screens.lobby::before, #screens.lobby::after {
+  content: '';
+  position: fixed;
+  background: rgba(255,255,255,0.55);
+  border-radius: 999px;
+  filter: blur(7px);
+  pointer-events: none;
+  z-index: 0;
+}
+#screens.lobby::before { width: 300px; height: 96px; top: 16%; left: -340px; animation: skyCloud 58s linear infinite; }
+#screens.lobby::after { width: 380px; height: 120px; top: 58%; left: -430px; animation: skyCloud 74s linear infinite; animation-delay: -34s; opacity: 0.6; }
+@keyframes skyCloud { to { transform: translateX(calc(100vw + 520px)); } }
+.lb-deco {
+  position: absolute; top: -80px; z-index: 0;
+  opacity: 0.17; pointer-events: none;
+  filter: drop-shadow(0 4px 0 rgba(42,33,64,0.3));
+  animation: decoFloat linear infinite;
+}
+@keyframes decoFloat {
+  0% { transform: translateY(0) rotate(calc(var(--rot, 10deg) * -1)); }
+  100% { transform: translateY(118vh) rotate(var(--rot, 10deg)); }
+}
+.lobby > *:not(.lb-deco):not(.lb-sun) { position: relative; z-index: 1; }
+
+/* ---------- LOGO: gradient gold + ink stroke + glow ---------- */
+.lb-logo {
+  background: linear-gradient(180deg, #fff7d6 6%, #ffd93d 48%, #f0a92e 86%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+  filter: drop-shadow(0 5px 0 rgba(42,33,64,0.85)) drop-shadow(0 12px 20px rgba(0,0,0,0.35));
+}
+.lb-logo span {
+  background: linear-gradient(180deg, #ffe0ea 6%, #ff7ba2 48%, #ff4d82 88%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* ---------- WEAPON CARDS: deeper gloss + evolve-ready pulse ---------- */
+.lw { box-shadow: 0 5px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.35); }
+.lw:hover { box-shadow: 0 8px 0 rgba(0,0,0,0.3), 0 0 20px var(--c), inset 0 2px 0 rgba(255,255,255,0.35); }
+.lw.sel { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 0 3px var(--c), 0 0 26px var(--c), inset 0 2px 0 rgba(255,255,255,0.35); }
+.lw.evo-ready { border-color: #ffb62e; animation: evoReadyPulse 1.5s ease-in-out infinite; }
+@keyframes evoReadyPulse {
+  0%, 100% { box-shadow: 0 5px 0 rgba(0,0,0,0.35), 0 0 8px rgba(255,182,46,0.3); }
+  50% { box-shadow: 0 5px 0 rgba(0,0,0,0.35), 0 0 26px rgba(255,182,46,0.85); }
+}
+.lw.has-evo { border-color: #ffd93d; box-shadow: 0 5px 0 rgba(0,0,0,0.35), 0 0 22px rgba(255,217,61,0.55); }
+.lw-up { overflow: hidden; }
+.lw-up::after {
+  content: '';
+  position: absolute; top: -4px; bottom: -4px; left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.38s ease;
+}
+.lw-up:hover::after { left: 125%; }
+
+/* ---------- CHAPTER SELECT: impossible to miss what is selected ---------- */
+.ch2.sel {
+  transform: translateY(-4px) scale(1.07);
+  animation: chSelGlow 1.25s ease-in-out infinite;
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+  clip-path: none;
+  border-radius: 14px;
+}
+@keyframes chSelGlow {
+  0%, 100% { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 0 3px var(--c), 0 0 16px var(--c); }
+  50% { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 0 3px var(--c), 0 0 34px var(--c); }
+}
+.ch2-sel {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  z-index: 3;
+  background: linear-gradient(180deg, #ffe37a, #ffb62e);
+  color: var(--ink);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 9.5px; letter-spacing: 1.5px;
+  padding: 2.5px 11px;
+  border: 2.5px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 2.5px 0 var(--ink);
+  animation: selBob 1.25s ease-in-out infinite;
+  white-space: nowrap;
+}
+@keyframes selBob { 0%, 100% { transform: translateX(-50%) rotate(-3deg) translateY(0); } 50% { transform: translateX(-50%) rotate(-1deg) translateY(-3px); } }
+
+/* ---------- MISSION BRIEFING PANEL (selected chapter summary) ---------- */
+.lb-brief {
+  width: 100%; box-sizing: border-box;
+  background:
+    linear-gradient(165deg, rgba(255,255,255,0.3), rgba(255,255,255,0) 50%),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.05) 0 9px, rgba(255,255,255,0.04) 9px 18px),
+    var(--navy);
+  border: 3px solid var(--c, var(--yellow));
+  border-radius: 16px;
+  padding: 12px 16px 13px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.35), 0 0 26px rgba(0,0,0,0.25), inset 0 0 30px rgba(0,0,0,0.22);
+  position: relative;
+  overflow: hidden;
+}
+.lb-brief::before {
+  content: '';
+  position: absolute; top: -40px; right: -30px;
+  width: 190px; height: 150px;
+  background: var(--c, var(--yellow));
+  opacity: 0.14; border-radius: 50%;
+  filter: blur(8px);
+}
+.lb-brief-cap {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--c, var(--yellow)); color: var(--ink);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 11px; letter-spacing: 2.5px;
+  padding: 3px 14px; border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 2.5px 0 var(--ink);
+  animation: capShine 1.8s ease-in-out infinite;
+}
+@keyframes capShine { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+.lb-brief-cap svg { width: 15px; height: 15px; }
+.lb-brief-name {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 27px; color: var(--c, var(--yellow));
+  letter-spacing: 1px; line-height: 1.05;
+  text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 5px 0 rgba(0,0,0,0.45);
+  margin: 9px 0 10px;
+}
+.lb-brief-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-brief-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.22);
+  border-radius: 11px;
+  padding: 5px 13px;
+  color: var(--cream);
+  font-weight: 800; font-size: 12.5px;
+  text-shadow: 0 1.5px 0 rgba(0,0,0,0.4);
+}
+.lb-brief-item b { color: var(--yellow); }
+.lb-brief-item svg { width: 16px; height: 16px; filter: drop-shadow(0 1.5px 0 rgba(0,0,0,0.5)); flex-shrink: 0; }
+.lb-brief-desc { margin-top: 10px; color: #c9c2e2; font-size: 12px; font-weight: 700; line-height: 1.4; }
+
+/* ---------- MODAL ENTRANCE + TITLE BEAM ---------- */
+.modal { animation: modalIn 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes modalIn { from { transform: translateY(30px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-title { animation: titlePop 0.5s cubic-bezier(0.2, 2, 0.4, 1) both; }
+@keyframes titlePop { 0% { transform: rotate(-1.5deg) scale(0.4); opacity: 0; } 70% { transform: rotate(-1.5deg) scale(1.08); } 100% { transform: rotate(-1.5deg) scale(1); opacity: 1; } }
+.modal-title::after {
+  content: '';
+  display: block;
+  height: 5px; width: 68%;
+  margin: 9px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--c, #ffd93d), transparent);
+  box-shadow: 0 0 18px var(--c, #ffd93d);
+  animation: beamPulse 1.9s ease-in-out infinite;
+}
+@keyframes beamPulse { 0%, 100% { opacity: 0.55; transform: scaleX(0.86); } 50% { opacity: 1; transform: scaleX(1); } }
+
+/* ---------- LEVEL-UP: rarity auras ---------- */
+.upcard.rar-epic { animation: cardIn 0.42s cubic-bezier(0.2, 1.7, 0.4, 1) both, epicAura 1.7s ease-in-out 0.42s infinite; }
+@keyframes epicAura {
+  0%, 100% { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 14px rgba(165,107,232,0.45); }
+  50% { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 34px rgba(165,107,232,0.9); }
+}
+.upcard.rar-rare { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 20px rgba(76,215,232,0.5); }
+.upcard.rar-special { box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 20px rgba(255,217,61,0.55); }
+.upcard .up-ic { animation: iconWobble 2.6s ease-in-out infinite; }
+@keyframes iconWobble { 0%, 100% { transform: rotate(-3deg) scale(1); } 50% { transform: rotate(3deg) scale(1.07); } }
+.up-lv { letter-spacing: 1px; }
+
+/* ---------- SHOP: escalation chips ---------- */
+.shop-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.shop-money {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 26px; color: var(--yellow);
+  text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+}
+.shop-note {
+  color: #d8c9ff;
+  font-size: 10.5px; font-weight: 900; letter-spacing: 1.2px;
+  background: rgba(165,107,232,0.16);
+  border: 2px dashed rgba(165,107,232,0.65);
+  padding: 6px 14px; border-radius: 999px;
+}
+.shopcard.is-stat .shop-price { color: #ffd93d; }
+.shop-stacks {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: var(--navy); color: var(--yellow);
+  font-family: var(--font-display), sans-serif; font-size: 12px; letter-spacing: 1px;
+  padding: 2px 9px; border: 2px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.shop-rising {
+  display: block;
+  align-self: center;
+  margin-top: 3px;
+  width: calc(100% - 12px); box-sizing: border-box;
+  text-align: center;
+  font-size: 8px; font-weight: 900; letter-spacing: 1.2px;
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffe37a, #ffb62e);
+  border: 2px solid var(--ink); border-radius: 999px;
+  padding: 1.5px 0;
+  box-shadow: 0 1.5px 0 var(--ink);
+  animation: capShine 1.4s ease-in-out infinite;
+  position: relative;
+  z-index: 2;
+}
+.shop-desc { min-height: 22px; }
+
+/* ---------- TOAST bounce ---------- */
+.toast-msg { animation: toastIn 0.35s cubic-bezier(0.2, 2.2, 0.4, 1) both; }
+@keyframes toastIn { from { transform: translateY(20px) scale(0.7); opacity: 0; } }
+
+/* ============================================================
+   EVOLVE / RIPE CUTSCENES — bespoke show per weapon
+   ============================================================ */
+.evolve-cut {
+  position: fixed; inset: 0; z-index: 70;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  animation: evIn 0.35s ease both;
+}
+@keyframes evIn { from { opacity: 0; } to { opacity: 1; } }
+.evolve-cut::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(10,6,26,0.55) 100%);
+}
+.ev-sky { position: absolute; inset: 0; }
+.evolve-cut i { position: absolute; display: block; pointer-events: none; }
+
+/* --- center choreography (shared) --- */
+.ev-center {
+  position: relative; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 0 20px;
+}
+.ev-old {
+  display: flex; align-items: center; gap: 10px;
+  opacity: 0;
+  animation: evOld 0.5s 0.25s ease both;
+  filter: grayscale(0.85) brightness(0.75);
+}
+.ev-old span {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 21px; color: rgba(255,247,232,0.75);
+  text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink);
+}
+@keyframes evOld { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.ev-arrow { opacity: 0; animation: evArrow 0.5s 0.75s cubic-bezier(0.2, 2, 0.4, 1) both; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.4)); }
+@keyframes evArrow { 0% { opacity: 0; transform: translateY(-10px) scale(0.4); } 60% { transform: translateY(3px) scale(1.15); } 100% { opacity: 1; transform: none; } }
+.ev-disc {
+  position: relative;
+  width: 176px; height: 176px; border-radius: 50%;
+  background: var(--c, #ffd93d);
+  border: 6px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  animation: evSlam 0.6s 1.8s cubic-bezier(0.2, 2.2, 0.4, 1) both;
+  box-shadow: 0 14px 0 rgba(0,0,0,0.35), inset 0 -12px 0 rgba(0,0,0,0.16);
+}
+@keyframes evSlam { 0% { opacity: 0; transform: scale(3.2) rotate(-9deg); } 62% { opacity: 1; transform: scale(0.94) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+.ev-disc-glow {
+  position: absolute; inset: -52px; border-radius: 50%;
+  background: radial-gradient(circle, var(--c, #ffd93d) 0%, transparent 62%);
+  opacity: 0.55;
+  animation: evGlowPulse 1.5s 2.1s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes evGlowPulse { 0%, 100% { opacity: 0.4; transform: scale(0.94); } 50% { opacity: 0.85; transform: scale(1.1); } }
+.ev-disc svg { filter: drop-shadow(0 5px 0 rgba(0,0,0,0.3)); animation: discBob 1.4s 2.4s ease-in-out infinite; }
+@keyframes discBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.ev-newname {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: clamp(40px, 6.4vw, 62px); letter-spacing: 2px;
+  color: var(--c, #ffd93d);
+  text-shadow: -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink), 0 8px 0 rgba(0,0,0,0.45);
+  opacity: 0;
+  animation: evSlam 0.5s 2.1s cubic-bezier(0.2, 2.2, 0.4, 1) both;
+}
+.ev-tag {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 18px; letter-spacing: 2px;
+  background: linear-gradient(180deg, #ffe37a, #ffb62e);
+  color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 999px;
+  padding: 7px 24px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.35);
+  opacity: 0;
+  animation: evSlam 0.45s 2.35s cubic-bezier(0.2, 2.2, 0.4, 1) both;
+}
+.ev-skill {
+  max-width: 600px;
+  text-align: center;
+  font-size: 13.5px; font-weight: 800; line-height: 1.4;
+  color: var(--cream);
+  background: rgba(23,16,46,0.78);
+  border: 2px solid rgba(255,255,255,0.28);
+  border-radius: 14px;
+  padding: 10px 18px;
+  opacity: 0;
+  animation: evRise 0.5s 2.55s ease both;
+  text-shadow: 0 1.5px 0 rgba(0,0,0,0.5);
+}
+@keyframes evRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.ev-hint {
+  position: absolute; bottom: 5vh; left: 0; right: 0;
+  text-align: center;
+  font-weight: 800; font-size: 13px; letter-spacing: 3px;
+  color: rgba(255,247,232,0.85);
+  z-index: 6;
+  opacity: 0;
+  animation: evHintIn 0.4s 3s ease both, evHintPulse 1.2s 3s ease-in-out infinite;
+}
+@keyframes evHintIn { from { opacity: 0; } to { opacity: 0.85; } }
+@keyframes evHintPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+/* --- shared field pieces --- */
+.ev-ring {
+  position: absolute; top: 42%; left: 50%;
+  width: 90px; height: 90px; margin: -45px 0 0 -45px;
+  border: 7px solid #ffd93d; border-radius: 50%;
+  opacity: 0;
+  animation: evRing 0.9s 0.35s ease-out both;
+  z-index: 3;
+}
+.ev-ring.r2 { animation-delay: 0.75s; border-color: rgba(255,255,255,0.75); }
+.ev-ring.juice { border-color: #ff5e8a; }
+@keyframes evRing { 0% { opacity: 0.95; transform: scale(0.3); } 100% { opacity: 0; transform: scale(10); } }
+
+/* --- FRIES: golden blade rain + forge glow --- */
+.evo-fries .ev-sky { background: radial-gradient(circle at 50% 38%, rgba(255,217,61,0.24) 0%, transparent 52%), linear-gradient(180deg, #1d1630 0%, #3a2c14 62%, #171024 100%); }
+.ev-fry {
+  top: -140px;
+  width: 15px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffe37a, #ffd93d 55%, #eab52e);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 12px rgba(255,217,61,0.55);
+  animation: evFall linear infinite;
+}
+@keyframes evFall { to { transform: translateY(120vh) rotate(22deg); } }
+
+/* --- CHERRY: orchard night, cherry bombs blossom --- */
+.evo-cherry .ev-sky { background: radial-gradient(circle at 50% 30%, rgba(244,63,94,0.26) 0%, transparent 55%), linear-gradient(180deg, #2a0f1e 0%, #56102b 58%, #1a0a14 100%); }
+.ev-cherry {
+  top: -70px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ff7d9c 0%, #f43f5e 55%, #c22744 100%);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 14px rgba(244,63,94,0.5);
+  animation: evCherryFall ease-in infinite;
+}
+.ev-cherry::before {
+  content: '';
+  position: absolute; top: -12px; left: 12px;
+  width: 3.5px; height: 14px;
+  background: #5cb643; border-radius: 3px;
+  transform: rotate(16deg);
+}
+@keyframes evCherryFall {
+  0% { transform: translateY(0) rotate(0deg); }
+  70% { transform: translateY(62vh) rotate(140deg); }
+  82% { transform: translateY(72vh) scale(1.5) rotate(160deg); opacity: 1; }
+  100% { transform: translateY(76vh) scale(2.1) rotate(170deg); opacity: 0; }
+}
+
+/* --- MELON: seed vortex + juice geysers --- */
+.evo-melon .ev-sky {
+  background: radial-gradient(circle at 50% 42%, rgba(155,226,75,0.2) 0%, transparent 50%),
+    repeating-conic-gradient(rgba(155,226,75,0.07) 0deg 12deg, transparent 12deg 30deg),
+    linear-gradient(180deg, #0d2413 0%, #1c3d1a 60%, #0a1a10 100%);
+}
+.ev-orbit { position: absolute; top: 42%; left: 50%; z-index: 2; animation: evOrbitSpin 2.4s linear infinite; }
+@keyframes evOrbitSpin { to { transform: rotate(360deg); } }
+.ev-seed {
+  top: -11px; left: -7px;
+  width: 14px; height: 24px;
+  background: radial-gradient(circle at 40% 35%, #3a3a3a, #111 70%);
+  border: 2px solid rgba(255,255,255,0.35);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.ev-juice {
+  bottom: -70px;
+  width: 30px; height: 74px;
+  border-radius: 46% 54% 40% 40% / 68% 68% 30% 30%;
+  background: linear-gradient(180deg, #7ed957, #5cb643 70%, #3c8f2f);
+  filter: blur(1px);
+  opacity: 0.85;
+  animation: evRiseJuice ease-in infinite;
+}
+@keyframes evRiseJuice { 0% { transform: translateY(0) scaleY(0.6); opacity: 0.85; } 100% { transform: translateY(-78vh) scaleY(1.15); opacity: 0; } }
+
+/* --- BANANA: golden storm + nuke flash --- */
+.evo-banana .ev-sky { background: radial-gradient(circle at 50% 40%, rgba(255,217,61,0.3) 0%, transparent 55%), linear-gradient(180deg, #3a2a10 0%, #7a5a14 58%, #2a1e0c 100%); }
+.ev-banana {
+  top: -110px;
+  width: 52px; height: 26px;
+  border-radius: 26px 10px 26px 26px;
+  background: linear-gradient(180deg, #ffe37a 0%, #ffd93d 55%, #eab52e 100%);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 14px rgba(255,217,61,0.55);
+  animation: evBananaFall ease-in infinite;
+}
+.ev-banana::before { content: ''; position: absolute; right: -4px; top: -4px; width: 10px; height: 10px; background: #8a5a2b; border: 2.5px solid var(--ink); border-radius: 3px; }
+@keyframes evBananaFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(118vh) rotate(400deg); opacity: 0.9; }
+}
+.ev-goldflash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(255,247,214,0.95), rgba(255,217,61,0.35) 55%, transparent 78%); opacity: 0; animation: evFlash 0.6s 1.62s ease-out both; z-index: 4; }
+@keyframes evFlash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+
+/* --- FROSTY: blizzard + frost cracks --- */
+.evo-frosty .ev-sky { background: radial-gradient(circle at 50% 40%, rgba(191,239,255,0.24) 0%, transparent 52%), linear-gradient(180deg, #0a2438 0%, #123c5c 58%, #071826 100%); }
+.ev-snow {
+  top: -20px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffffff, #bfefff 75%);
+  box-shadow: 0 0 8px rgba(191,239,255,0.8);
+  animation: evSnow linear infinite;
+}
+@keyframes evSnow { to { transform: translateY(112vh) translateX(6vw) rotate(200deg); } }
+.ev-crack {
+  position: absolute;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #bfefff 12% 88%, transparent);
+  box-shadow: 0 0 14px rgba(191,239,255,0.9);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: evCrack 0.5s ease-out both;
+  border-radius: 4px;
+}
+.ev-crack.c1 { top: 28%; left: 8%; width: 42%; transform: rotate(12deg); animation-delay: 0.55s; }
+.ev-crack.c2 { top: 56%; left: 46%; width: 46%; transform: rotate(-9deg); animation-delay: 0.8s; transform-origin: right center; }
+.ev-crack.c3 { top: 74%; left: 18%; width: 34%; transform: rotate(5deg); animation-delay: 1.05s; }
+@keyframes evCrack { 0% { scale: 0 1; } 100% { scale: 1 1; } }
+
+/* --- POPCORN: kernel eruption + butter drizzle --- */
+.evo-popcorn .ev-sky {
+  background: radial-gradient(circle at 50% 44%, rgba(255,247,232,0.18) 0%, transparent 52%),
+    repeating-conic-gradient(rgba(244,63,94,0.1) 0deg 10deg, transparent 10deg 26deg),
+    linear-gradient(180deg, #3a1420 0%, #561430 58%, #240a14 100%);
+}
+.ev-pop {
+  bottom: -90px;
+  width: 44px; height: 44px;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #fff7e8 45%, #e8d9b8 100%);
+  border: 3px solid var(--ink);
+  border-radius: 48% 52% 55% 45% / 52% 48% 55% 45%;
+  animation: evPopUp ease-out infinite;
+  box-shadow: 0 0 12px rgba(255,247,232,0.4);
+}
+@keyframes evPopUp {
+  0% { transform: translateY(0) scale(0.2) rotate(0deg); opacity: 0; }
+  12% { transform: translateY(-8vh) scale(1.25) rotate(20deg); opacity: 1; }
+  28% { transform: translateY(-18vh) scale(0.9) rotate(-12deg); }
+  100% { transform: translateY(-88vh) scale(1.05) rotate(260deg); opacity: 0.85; }
+}
+.ev-butter {
+  bottom: -40px;
+  width: 16px; height: 16px;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(180deg, #ffe37a, #ffd93d);
+  border: 2px solid var(--ink);
+  animation: evRiseJuice ease-in infinite;
+  opacity: 0.9;
+}
+
+/* --- CHEESE: spinning mega-wedge + shard scythe --- */
+.evo-cheese .ev-sky { background: radial-gradient(circle at 50% 42%, rgba(255,157,60,0.26) 0%, transparent 54%), linear-gradient(180deg, #2b1c0e 0%, #4a2c12 60%, #1c1208 100%); }
+.ev-wedge {
+  position: absolute; top: 42%; left: 50%; margin: -75px 0 0 -75px;
+  z-index: 2;
+  animation: evWedgeIn 0.5s 0.3s ease both, evWedgeSpin 2.6s 0.3s linear infinite;
+  filter: drop-shadow(0 0 26px rgba(255,201,60,0.55));
+}
+@keyframes evWedgeIn { from { opacity: 0; transform: scale(0.3) rotate(-40deg); } to { opacity: 1; transform: scale(1) rotate(0deg); } }
+.ev-shard {
+  top: 42%; left: 50%;
+  width: 26px; height: 18px;
+  background: linear-gradient(180deg, #ffe37a, #e8a33c);
+  border: 2.5px solid var(--ink);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  animation: evShardFly 1s ease-out infinite;
+}
+@keyframes evShardFly {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx, 20vw), var(--dy, -18vh)) rotate(320deg); opacity: 0; }
+}
+
+/* --- CHILI: dragon fire wall + heat sweep + embers --- */
+.evo-chili .ev-sky { background: radial-gradient(circle at 50% 60%, rgba(255,157,60,0.3) 0%, transparent 55%), linear-gradient(180deg, #2a0808 0%, #561010 58%, #180404 100%); }
+.ev-flame {
+  bottom: -130px;
+  width: 54px; height: 150px;
+  border-radius: 50% 50% 42% 42% / 72% 72% 28% 28%;
+  background: radial-gradient(ellipse at 50% 100%, #ffd93d 0%, #ff9d3c 38%, #f43f5e 72%, rgba(244,63,94,0) 80%);
+  filter: blur(2px);
+  animation: evFlameUp ease-in-out infinite;
+}
+@keyframes evFlameUp {
+  0% { transform: translateY(0) scaleY(0.7); opacity: 0.85; }
+  55% { opacity: 0.9; }
+  100% { transform: translateY(-42vh) scaleY(1.25) scaleX(1.15); opacity: 0; }
+}
+.ev-ember {
+  bottom: -30px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #ff9d3c;
+  box-shadow: 0 0 10px rgba(255,157,60,0.95);
+  animation: evEmber linear infinite;
+}
+@keyframes evEmber { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-95vh) translateX(4vw); opacity: 0; } }
+.ev-sweep {
+  position: absolute; inset: -20%;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,157,60,0.4) 50%, rgba(244,63,94,0.25) 55%, transparent 66%);
+  animation: evSweep 1.7s ease-in-out infinite;
+  z-index: 3;
+}
+@keyframes evSweep { 0%, 100% { transform: translateX(-24%); opacity: 0.6; } 50% { transform: translateX(24%); opacity: 1; } }

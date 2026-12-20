@@ -514,6 +514,222 @@ const ICONS = {
     <rect x="29" y="43" width="6" height="10" rx="2.6" fill="#2A2140" ${S2}/>
     <path d="M38 41 Q43 47 37.5 49.5" fill="none" stroke="#4A4468" stroke-width="3"/>
     <path d="M59 36 L63 35 M57.5 41 L61.5 41.5" stroke="#FF9D3C" stroke-width="2.6" stroke-linecap="round"/>` },
+
+  // ================= UNIQUE UPGRADE ICONS (one dedicated icon per upgrade — no reuse) =================
+  // STAT: STRONG ARM — flexed bicep punching
+  armStrong: `<path d="M7 34 Q5 21 16 17 L26 14 Q35 12 39 19 Q42 25 37 29 Q33 32 29 29 Q25 26 21 29 L17 35 Q12 40 7 34 Z" fill="${C.orange}" ${S}/>
+    <circle cx="38" cy="21" r="6.5" fill="#ff9d3c" ${S}/>
+    <path d="M35 21 H41 M38 18 V24" stroke="${C.ink}" stroke-width="2"/>
+    <path d="M44 8 L46.5 11 M42 4 L44 7" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>`,
+  // STAT: SWIFT HANDS — triple speed chevrons
+  swiftHands: `<path d="M6 13 L17 24 L6 35" fill="none" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
+    <path d="M6 13 L17 24 L6 35" fill="none" stroke="${C.ink}" stroke-width="2"/>
+    <path d="M19 13 L30 24 L19 35" fill="none" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
+    <path d="M19 13 L30 24 L19 35" fill="none" stroke="${C.ink}" stroke-width="2"/>
+    <path d="M32 16 L41 24 L32 32" fill="none" stroke="#FFC93C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M32 16 L41 24 L32 32" fill="none" stroke="${C.ink}" stroke-width="2"/>`,
+  // STAT: IRON STOMACH — riveted iron stew pot
+  ironBelly: `<path d="M18 11 Q16 7 21 5 M28 11 Q26 7 31 5" fill="none" stroke="#B9B3CC" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="7" y="18" width="34" height="7" rx="3.5" fill="${C.steelD}" ${S}/>
+    <path d="M10 24 H38 L35 38 Q34 42 30 42 H18 Q14 42 13 38 Z" fill="${C.steel}" ${S}/>
+    <circle cx="15" cy="30" r="1.7" fill="${C.steelD}"/><circle cx="33" cy="30" r="1.7" fill="${C.steelD}"/>
+    <path d="M20 31 L24 35 M28 31 L24 35" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round"/>`,
+  // STAT: NATURAL RECOVERY — healing leaf-cross heart
+  regenLeaf: `<path d="M24 41 C8 29 10 13 20 13 C24 13 24 18 24 18 C24 18 24 13 28 13 C38 13 40 29 24 41 Z" fill="${C.pink}" ${S}/>
+    <rect x="21" y="20" width="6" height="13" rx="1.5" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.6"/>
+    <rect x="17.5" y="23.5" width="13" height="6" rx="1.5" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.6"/>
+    <path d="M36 8 Q42 6 42 11 Q38 14 35 11 Q34 9 36 8 Z" fill="${C.green}" ${S2}/>`,
+  // STAT: QUICK FEET — winged sneaker
+  wingShoe: `<path d="M8 36 V24 Q8 19 13 19 H22 Q30 19 34 25 L38 29 Q43 31 43 35 V36 Z" fill="${C.orange}" ${S}/>
+    <path d="M14 36 V28 M22 36 V28 M30 36 V29" stroke="${C.ink}" stroke-width="2" fill="none"/>
+    <path d="M9 22 Q2 17 4 11 Q10 10 13 16 Q14 12 19 14 Q19 19 13 21 Z" fill="${C.cream}" ${S2}/>
+    <path d="M12 40 H40" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`,
+  // STAT: SHARP INSTINCTS — crosshair eye
+  critEye: `<path d="M5 24 Q24 6 43 24 Q24 42 5 24 Z" fill="${C.cream}" ${S}/>
+    <circle cx="24" cy="24" r="8" fill="${C.purple}" ${S}/>
+    <circle cx="24" cy="24" r="3" fill="${C.red}"/>
+    <path d="M24 12 V17 M24 31 V36 M12 24 H17 M31 24 H36" stroke="${C.red}" stroke-width="2.8" stroke-linecap="round"/>`,
+  // STAT: LUCKY APPETITE — XP star with plus
+  xpStar: `<path d="M22 4 L27 15 L39 17 L30 26 L32 38 L22 32 L12 38 L14 26 L5 17 L17 15 Z" fill="${C.gold}" ${S}/>
+    <circle cx="38" cy="37" r="7.5" fill="${C.green}" ${S}/>
+    <path d="M38 33.5 V40.5 M34.5 37 H41.5" stroke="${C.cream}" stroke-width="3" stroke-linecap="round"/>`,
+  // STAT: EXTENDED REACH — telescope
+  rangeScope: `<g transform="rotate(-28 22 24)">
+    <rect x="4" y="19" width="20" height="9" rx="3" fill="${C.steel}" ${S}/>
+    <rect x="24" y="16" width="11" height="15" rx="3.5" fill="${C.cyan}" ${S}/>
+    <ellipse cx="35" cy="23.5" rx="2.6" ry="5.5" fill="${C.cream}" ${S2}/>
+    </g>
+    <path d="M16 36 L12 45 M28 33 L33 45 M22 35 V45" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 7 L43 10 M44 4 L46 6" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>`,
+  // STAT: THICK SKIN — double armor plates
+  armorPlate: `<path d="M29 4 L42 9 V20 Q42 32 29 38 Q16 32 16 20 V9 Z" fill="${C.steel}" ${S}/>
+    <path d="M19 12 L32 17 V28 Q32 40 19 46 Q6 40 6 28 V17 Z" fill="${C.cyan}" ${S}/>
+    <path d="M12 24 L26 29 M19 12 V44" stroke="${C.ink}" stroke-width="2" fill="none" opacity=".5"/>`,
+  // STAT: GREEDY APPETITE — bulging money bag
+  moneyBag: `<rect x="19" y="4" width="10" height="7" rx="2.5" fill="${C.brown}" ${S}/>
+    <path d="M19 11 L14 18 Q8 25 10 33 Q12 43 24 43 Q36 43 38 33 Q40 25 34 18 L29 11 Z" fill="${C.gold}" ${S}/>
+    <path d="M17 15 Q24 12 31 15" stroke="${C.ink}" stroke-width="2" fill="none"/>
+    <circle cx="24" cy="29" r="7.5" fill="${C.green}" ${S}/>
+    <path d="M24 25 V33 M21 29 H27" stroke="${C.cream}" stroke-width="2.8" stroke-linecap="round"/>`,
+  // UNIQUE: VAMPIRIC APPETITE — fang with blood drop
+  fang: `<path d="M13 7 Q24 3 35 7 L33 24 Q31 39 24 44 Q17 39 15 24 Z" fill="${C.cream}" ${S}/>
+    <path d="M17 14 Q24 11 31 14" stroke="${C.ink}" stroke-width="2.2" fill="none"/>
+    <path d="M24 26 Q27.5 31 26.5 36 Q25.5 40 24 40 Q22.5 40 21.5 36 Q20.5 31 24 26 Z" fill="${C.red}" stroke="${C.ink}" stroke-width="1.8"/>
+    <path d="M40 10 Q45 15 44 19 Q43 23 40 22 Q37 21 38 16 Q39 12 40 10 Z" fill="${C.red}" ${S2}/>`,
+  // UNIQUE: FOOD COMPANION — pizza slice pal
+  pizzaPet: `<path d="M9 15 L39 10 L27 44 Z" fill="${C.gold}" ${S}/>
+    <path d="M9 15 Q24 5 39 10" fill="none" stroke="${C.brown}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="18" cy="21" r="3" fill="${C.red}" ${S2}/>
+    <circle cx="27" cy="19" r="2.6" fill="${C.red}" ${S2}/>
+    <circle cx="21" cy="27" r="2" fill="${C.ink}"/><circle cx="28" cy="26" r="2" fill="${C.ink}"/>
+    <path d="M22 32 Q25 34 28 32" fill="none" stroke="${C.ink}" stroke-width="2"/>`,
+  // UNIQUE: BERSERK MODE — flaming fist
+  rageFist: `<path d="M23 3 Q30 9 28 15 Q27 19 23 19 Q19 19 18 15 Q17 9 23 3 Z" fill="${C.red}" stroke="${C.ink}" stroke-width="2"/>
+    <path d="M23 10 Q26 13 25 16 Q24 18 23 17 Q21 16 22 13 Z" fill="#FFD93D"/>
+    <rect x="9" y="21" width="30" height="22" rx="8" fill="${C.orange}" ${S}/>
+    <path d="M9 30 H39 M18 21 V30 M27 21 V30" stroke="${C.ink}" stroke-width="2.4" fill="none"/>
+    <path d="M13 43 H35" stroke="#c22744" stroke-width="3" stroke-linecap="round"/>`,
+  // UNIQUE: LAST STAND — fortress shield
+  fortShield: `<path d="M24 3 V9" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M24 3 L33 6 L24 9 Z" fill="${C.red}" ${S2}/>
+    <path d="M24 9 L40 15 V27 Q40 39 24 45 Q8 39 8 27 V15 Z" fill="${C.cyan}" ${S}/>
+    <path d="M12 21 H36 M12 28 H36 M20 15 V21 M28 15 V21 M16 28 V35 M32 28 V35" stroke="${C.ink}" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M18 33 L23 38 L32 27" fill="none" stroke="${C.cream}" stroke-width="3.6" stroke-linecap="round"/>`,
+  // UNIQUE: ADRENALINE RUSH — boost syringe
+  adrenSyringe: `<g transform="rotate(-35 24 26)">
+    <rect x="8" y="21" width="21" height="11" rx="2.5" fill="${C.cream}" ${S}/>
+    <rect x="29" y="23.5" width="5" height="6" fill="${C.steel}" ${S2}/>
+    <path d="M34 26.5 H44" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M13 26.5 H24" stroke="${C.red}" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="4" y="19" width="5" height="15" rx="2" fill="${C.steelD}" ${S2}/>
+    </g>
+    <path d="M36 6 L40 12 L36 12 L39 18" fill="none" stroke="#FFD93D" stroke-width="3" stroke-linecap="round"/>`,
+  // WUNIQUE: TRIPLE IMPALER — trident spear
+  trident: `<path d="M24 8 V44" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
+    <path d="M24 8 V44" stroke="${C.ink}" stroke-width="2" fill="none"/>
+    <path d="M11 14 V30 M37 14 V30" stroke="#FFD93D" stroke-width="5" stroke-linecap="round"/>
+    <path d="M11 14 V30 M37 14 V30" stroke="${C.ink}" stroke-width="1.8" fill="none"/>
+    <path d="M24 4 L29 13 H19 Z" fill="#FFD93D" ${S2}/>
+    <path d="M11 10 L15 18 H7 Z" fill="#FFD93D" ${S2}/>
+    <path d="M37 10 L41 18 H33 Z" fill="#FFD93D" ${S2}/>
+    <rect x="19" y="38" width="10" height="7" rx="2.5" fill="${C.steelD}" ${S2}/>`,
+  // WUNIQUE: FRY-NADO — golden fry tornado
+  tornado: `<rect x="18" y="3" width="4" height="10" rx="2" fill="#FFE37A" ${S2}/>
+    <rect x="26" y="2" width="4" height="11" rx="2" fill="#FFD93D" ${S2}/>
+    <path d="M5 17 H43 M9 24 H37 M13 31 H31 M17 38 H27 M20 45 H25" fill="none" stroke="${C.cyan}" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M5 17 H43 M9 24 H37 M13 31 H31 M17 38 H27" fill="none" stroke="${C.ink}" stroke-width="1.6" opacity=".5"/>`,
+  // WUNIQUE: CHERRY CLUSTER — triple cherry bomblets
+  cherrySplit: `<path d="M24 4 Q14 6 13 13 M24 4 Q34 6 35 13 M24 4 V26" fill="none" stroke="#5CB643" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="12" cy="18" r="6" fill="${C.red}" ${S}/>
+    <circle cx="36" cy="18" r="6" fill="${C.red}" ${S}/>
+    <circle cx="24" cy="34" r="8" fill="${C.red}" ${S}/>
+    <path d="M18 12 L14 8 M30 12 L34 8" stroke="#FF9D3C" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="10" cy="16" rx="1.8" ry="1.3" fill="#FFB3C4"/><ellipse cx="34" cy="16" rx="1.8" ry="1.3" fill="#FFB3C4"/>`,
+  // WUNIQUE: SUGAR SKYFALL — star rain cloud
+  skyFall: `<ellipse cx="24" cy="12" rx="17" ry="8" fill="${C.cream}" ${S}/>
+    <path d="M9 24 L10.6 28 L15 28.6 L11.8 31.4 L12.8 36 L9 33.6 L5.2 36 L6.2 31.4 L3 28.6 L7.4 28 Z" fill="#FFD93D" ${S2}/>
+    <path d="M27 30 L28.6 34 L33 34.6 L29.8 37.4 L30.8 42 L27 39.6 L23.2 42 L24.2 37.4 L21 34.6 L25.4 34 Z" fill="${C.gold}" ${S2}/>
+    <path d="M38 22 L39.3 25.4 L43 26 L40.2 28.4 L41 32 L38 30 L35 32 L35.8 28.4 L33 26 L36.7 25.4 Z" fill="#FFE37A" ${S2}/>`,
+  // WUNIQUE: SEED STORM — seed burst
+  seedBurst: `<ellipse cx="24" cy="26" rx="9" ry="8" fill="#7ED957" ${S}/>
+    <path d="M24 18 Q27 20 24 23 Q21 20 24 18 Z" fill="${C.ink}"/>
+    <ellipse cx="7" cy="14" rx="3" ry="4" transform="rotate(-35 7 14)" fill="${C.ink}" ${S2}/>
+    <ellipse cx="41" cy="13" rx="3" ry="4" transform="rotate(30 41 13)" fill="${C.ink}" ${S2}/>
+    <ellipse cx="43" cy="33" rx="3" ry="4" transform="rotate(80 43 33)" fill="${C.ink}" ${S2}/>
+    <ellipse cx="5" cy="34" rx="3" ry="4" transform="rotate(-75 5 34)" fill="${C.ink}" ${S2}/>
+    <path d="M12 8 L15 12 M36 7 L33 11 M45 24 L41 25 M3 23 L7 24" stroke="#FFD93D" stroke-width="2.4" stroke-linecap="round"/>`,
+  // WUNIQUE: MELON ROLLER — rolling slice
+  melonSlice: `<path d="M7 37 A17 17 0 1 1 41 37 Z" fill="${C.red}" ${S}/>
+    <path d="M7 37 A17 17 0 0 1 41 37" fill="none" stroke="#5CB643" stroke-width="6"/>
+    <path d="M7 37 A17 17 0 0 1 41 37" fill="none" stroke="${C.ink}" stroke-width="1.8"/>
+    <path d="M24 8 V37 M14 12 L24 37 M34 12 L24 37" stroke="#FFB3C4" stroke-width="2" fill="none"/>
+    <ellipse cx="24" cy="26" rx="2" ry="2.6" fill="${C.ink}"/><ellipse cx="17" cy="18" rx="1.7" ry="2.3" fill="${C.ink}"/><ellipse cx="31" cy="18" rx="1.7" ry="2.3" fill="${C.ink}"/>
+    <path d="M4 43 Q10 40 14 43 M34 43 Q40 40 44 43" stroke="#9be24b" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
+  // WUNIQUE: BANANA OVERCHARGE — banana nuke core
+  bananaNuke: `<circle cx="24" cy="24" r="16" fill="#FFE37A" ${S}/>
+    <circle cx="24" cy="24" r="3.4" fill="${C.ink}"/>
+    <path d="M24 24 L24 11 A13 13 0 0 1 35.2 17.5 Z" fill="${C.ink}"/>
+    <path d="M24 24 L35.2 30.5 A13 13 0 0 1 12.8 30.5 Z" fill="${C.ink}"/>
+    <path d="M24 24 L12.8 30.5 A13 13 0 0 1 12.8 17.5 L24 24 Z" fill="${C.ink}" transform="rotate(120 24 24)" opacity="0"/>
+    <path d="M24 24 L11 24 A13 13 0 0 1 24 11" fill="${C.ink}"/>
+    <path d="M40 34 Q44 38 42 42" stroke="#FFD93D" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  // WUNIQUE: PEEL MINEFIELD — banana peel trap
+  peel: `<path d="M24 12 Q13 16 11 28 Q10 36 17 33 L24 29 L31 33 Q38 36 37 28 Q35 16 24 12 Z" fill="#FFE37A" ${S}/>
+    <path d="M24 12 L24 29 M17 33 Q14 26 20 20 M31 33 Q34 26 28 20" stroke="#EAB52E" stroke-width="2" fill="none"/>
+    <circle cx="24" cy="12" r="3" fill="${C.brown}" ${S2}/>
+    <path d="M8 40 Q16 36 24 40 Q32 44 40 40" fill="none" stroke="#5CB643" stroke-width="2.6" stroke-linecap="round"/>`,
+  // WUNIQUE: ABSOLUTE ZERO — snowflake
+  snowflake: `<path d="M24 4 V44 M8 14 L40 34 M40 14 L8 34" fill="none" stroke="${C.ink}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M24 4 V44 M8 14 L40 34 M40 14 L8 34" fill="none" stroke="#BFEFFF" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M24 8 L20 12 M24 8 L28 12 M24 40 L20 36 M24 40 L28 36 M13 17 L18 17 M11 21 L15 19 M35 17 L30 17 M37 21 L33 19 M13 31 L18 31 M11 27 L15 29 M35 31 L30 31 M37 27 L33 29" fill="none" stroke="#BFEFFF" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="3.4" fill="#fff" stroke="${C.cyan}" stroke-width="1.6"/>`,
+  // WUNIQUE: GLACIAL WAVE — frost shockwave
+  frostWave: `<path d="M4 26 Q11 16 18 26 T32 26 T44 26" fill="none" stroke="${C.cyan}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M4 26 Q11 16 18 26 T32 26 T44 26" fill="none" stroke="${C.ink}" stroke-width="1.8" opacity=".55"/>
+    <path d="M6 36 Q13 27 20 36 T34 36" fill="none" stroke="#BFEFFF" stroke-width="4" stroke-linecap="round"/>
+    <path d="M20 8 L23 14 L17 14 Z" fill="#BFEFFF" ${S2}/>
+    <path d="M31 5 L34 11 L28 11 Z" fill="#BFEFFF" ${S2}/>
+    <circle cx="13" cy="9" r="1.6" fill="#fff"/><circle cx="40" cy="14" r="1.6" fill="#fff"/>`,
+  // WUNIQUE: POPCORN FRENZY — popping kernels
+  kernelPop: `<circle cx="15" cy="30" r="6.5" fill="${C.cream}" ${S}/>
+    <circle cx="31" cy="26" r="8" fill="${C.cream}" ${S}/>
+    <circle cx="23" cy="39" r="5.5" fill="${C.cream}" ${S}/>
+    <path d="M28 22 Q30 19 33 20 M31 30 Q34 29 35 31" stroke="#E8D9B8" stroke-width="2" fill="none"/>
+    <path d="M8 16 L11 20 M18 12 L19 17 M26 9 L27 14 M37 12 L35 16 M43 20 L39 22" stroke="#FFD93D" stroke-width="2.8" stroke-linecap="round"/>`,
+  // WUNIQUE: BUTTERFIRE — burning butter pat
+  butterCube: `<rect x="5" y="25" width="24" height="14" rx="3" fill="#FFE37A" ${S}/>
+    <path d="M5 25 L12 18 H36 L29 25 Z" fill="#FFF7D6" ${S}/>
+    <path d="M12 18 L12 32 M19 18 L19 25" stroke="#EAB52E" stroke-width="2" fill="none"/>
+    <path d="M39 8 Q45 14 44 20 Q43 26 39 25 Q35 24 36 18 Q37 12 39 8 Z" fill="${C.orange}" ${S}/>
+    <path d="M39 14 Q42 18 41 21 Q40 23 39 22 Q37 21 38 18 Z" fill="#FFD93D"/>`,
+  // WUNIQUE: EXTRA MATURE — aged cheese wedge
+  cheeseShard: `<path d="M6 31 L38 18 L35 39 L10 42 Z" fill="${C.gold}" ${S}/>
+    <circle cx="18" cy="32" r="3.2" fill="#E8A33C" stroke="${C.ink}" stroke-width="1.6"/>
+    <circle cx="29" cy="30" r="2.4" fill="#E8A33C" stroke="${C.ink}" stroke-width="1.6"/>
+    <circle cx="25" cy="37" r="1.8" fill="#E8A33C"/>
+    <path d="M42 8 L44 12 L40 12 Z" fill="${C.gold}" ${S2}/>
+    <path d="M44 18 L46 21 L42 22 Z" fill="${C.gold}" ${S2}/>
+    <path d="M36 6 L37 9" stroke="#FFD93D" stroke-width="2.4" stroke-linecap="round"/>`,
+  // WUNIQUE: EXPLOSIVE ARROWS — boom bolt
+  boomArrow: `<path d="M5 31 H20 M13 24 L22 31 L13 38" fill="none" stroke="#FFD93D" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M5 31 H20 M13 24 L22 31 L13 38" fill="none" stroke="${C.ink}" stroke-width="1.8"/>
+    <path d="M22 31 L33 22" fill="none" stroke="#FFC93C" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="37" cy="18" r="7" fill="${C.orange}" ${S}/>
+    <path d="M37 8 L38.5 12 M47 18 L43 19.5 M37 28 L38.5 24 M27 18 L31 19.5 M31 10.5 L33 13.5 M43 10.5 L41 13.5" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>`,
+  // WUNIQUE: INFERNO SAUCE — hot sauce bottle
+  sauceFire: `<rect x="12" y="19" width="15" height="24" rx="4" fill="${C.red}" ${S}/>
+    <rect x="15" y="12" width="9" height="7" rx="2" fill="${C.green}" ${S2}/>
+    <rect x="15" y="26" width="9" height="9" rx="1.5" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.6"/>
+    <path d="M19 30 L19 31 M17 30 H21" stroke="${C.red}" stroke-width="1.8"/>
+    <path d="M36 6 Q43 13 42 20 Q41 26 36.5 25 Q32 24 33.5 17 Q34.5 11 36 6 Z" fill="${C.orange}" ${S}/>
+    <path d="M36 14 Q39 18 38.5 21 Q38 23 36.5 22 Q35 21 35.5 18 Z" fill="#FFD93D"/>`,
+  // WUNIQUE: FLASHPOINT — fiery nova burst
+  nova: `<path d="M24 4 L27.6 16.4 L39 9.6 L32.4 20.4 L44 24 L32.4 27.6 L39 38.4 L27.6 31.6 L24 44 L20.4 31.6 L9 38.4 L15.6 27.6 L4 24 L15.6 20.4 L9 9.6 L20.4 16.4 Z" fill="${C.orange}" ${S}/>
+    <circle cx="24" cy="24" r="6.5" fill="#FFD93D" stroke="${C.ink}" stroke-width="2"/>
+    <circle cx="24" cy="24" r="2.6" fill="#FFF7E8"/>`,
+  // SHOP: ESPRESSO — turbo coffee cup
+  espresso: `<rect x="8" y="20" width="22" height="15" rx="4" fill="${C.cream}" ${S}/>
+    <path d="M30 24 Q39 24 39 30 Q39 36 30 34" fill="none" stroke="${C.ink}" stroke-width="3"/>
+    <path d="M6 40 H34" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M17 24 L14 30 L19 30 L16 35" fill="none" stroke="#F43F5E" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M13 14 Q11 10 15 7 M20 14 Q18 10 22 7" fill="none" stroke="#B9B3CC" stroke-width="2.6" stroke-linecap="round"/>`,
+  // SHOP: JUICE BOX — fruit juice carton
+  juiceBox: `<rect x="13" y="15" width="21" height="28" rx="4" fill="${C.cyan}" ${S}/>
+    <path d="M13 15 L19 8 H28 L34 15 Z" fill="${C.orange}" ${S}/>
+    <path d="M26 9 L33 3" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+    <rect x="17" y="22" width="13" height="12" rx="2" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.8"/>
+    <circle cx="23.5" cy="28" r="3.4" fill="${C.red}" ${S2}/>
+    <path d="M23.5 25 V28" stroke="${C.green}" stroke-width="2"/>`,
+  // SHOP: PROTEIN SHAKE — gym bottle
+  shakeBottle: `<rect x="15" y="17" width="18" height="26" rx="5" fill="#FFD93D" ${S}/>
+    <rect x="17" y="10" width="14" height="7" rx="2.5" fill="${C.steel}" ${S}/>
+    <path d="M19 10 V7 M29 10 V7" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="15" y="26" width="18" height="8" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>
+    <path d="M20 30 H28" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round"/>`,
+  // UI: WARN — warning triangle (replaces emoji)
+  warn: `<path d="M24 5 L45 41 H3 Z" fill="#FFD93D" ${S}/>
+    <rect x="22" y="16" width="4.4" height="12" rx="2.2" fill="${C.ink}"/>
+    <circle cx="24.2" cy="34" r="2.8" fill="${C.ink}"/>`,
 };
 
 export function icon(name, size = 40, cls = '') {

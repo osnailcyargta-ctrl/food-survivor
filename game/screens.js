@@ -96,7 +96,6 @@ export class UI {
         <div id="banner" class="hidden"><div class="banner-title" id="banner-title"></div><div class="banner-sub" id="banner-sub"></div></div>
         <div id="timer-pill" class="hidden">30</div>
         <div id="hud-mod" class="hidden"></div>
-        <div id="hint" class="hidden">WASD MOVE · AIM WITH MOUSE · HOLD LMB ATTACK · RMB SKILL · SPACE DASH · 1/2 SWAP</div>
       </div>
       <div id="screens"></div>
       <div id="toast"></div>
@@ -227,7 +226,7 @@ export class UI {
         <div class="bc-bar top"></div>
         <div class="bc-bar bot"></div>
         <div class="bc-center">
-          <div class="bc-warning">⚠ BOSS APPROACHING ⚠</div>
+          <div class="bc-warning">${icon('warn', 26)} BOSS APPROACHING ${icon('warn', 26)}</div>
           <div class="bc-name" id="bc-name"></div>
           <div class="bc-defeat" id="bc-defeat">BOSS DEFEATED!</div>
         </div>`;
@@ -267,7 +266,7 @@ export class UI {
         <div class="bc-bar top"></div>
         <div class="bc-bar bot"></div>
         <div class="bc-center">
-          <div class="bc-warning">⚠ BOSS APPROACHING ⚠</div>
+          <div class="bc-warning">${icon('warn', 26)} BOSS APPROACHING ${icon('warn', 26)}</div>
           <div class="bc-name" id="bc-name"></div>
           <div class="bc-defeat" id="bc-defeat">BOSS DEFEATED!</div>
         </div>`;
@@ -286,7 +285,7 @@ export class UI {
     this._bct = setTimeout(() => this.hideBossCutscene(), 1500);
   }
 
-  showHint(on) { this.root.querySelector('#hint').classList.toggle('hidden', !on); }
+  showHint() { /* removed — no control hints on screen */ }
 
   // ---------- LOBBY / LOADOUT ----------
   static KIND_LABEL = {
@@ -341,7 +340,7 @@ export class UI {
       const maxLv = lv >= 5;
       const upCost = WEAPON_UP_COSTS[lv - 1];
       const canPay = maxLv ? s.gems >= EVOLVE_COST : s.gems >= upCost;
-      return `<div class="lw ${sel ? 'sel' : ''} ${un ? '' : 'locked'}" data-weapon="${w.id}" style="--c:${cardColor(w.color)}">
+      return `<div class="lw ${sel ? 'sel' : ''} ${un ? '' : 'locked'} ${un && isEvo ? 'has-evo' : ''} ${un && !isEvo && lv >= 5 ? 'evo-ready' : ''}" data-weapon="${w.id}" style="--c:${cardColor(w.color)}">
         ${sel && un ? '<div class="lw-ribbon">EQUIPPED</div>' : ''}
         ${un && isEvo ? `<div class="lw-evo">${evo.fruit ? 'RIPE' : 'EVOLVED'}</div>` : (un && lv > 1 ? `<div class="lw-lv">LV ${lv}</div>` : '')}
         ${un ? '' : `<div class="lw-lock">${icon('lock', 20)}<span>${lockHint(w)}</span></div>`}
@@ -364,6 +363,7 @@ export class UI {
     const chapterBtns = CHAPTERS.map(c => {
       const un = chapterUnlocked(c);
       return `<div class="ch2 ${selChapter === c.id ? 'sel' : ''} ${un ? '' : 'locked'}" data-chapter="${c.id}" style="--c:${cardColor(c.color)}">
+        ${selChapter === c.id ? '<div class="ch2-sel">SELECTED</div>' : ''}
         ${s.chaptersCleared >= c.id && !c.endless ? `<div class="ch2-clear">${icon('star', 14)}</div>` : ''}
         <div class="ch2-num">${c.endless ? '∞' : c.id}</div>
         <div class="ch2-name">${c.name}</div>
@@ -372,13 +372,36 @@ export class UI {
       </div>`;
     }).join('');
 
-    const unlockNames = [];
-    if (chDef.unlockWeapon) unlockNames.push((PRIMARIES.find(w => w.id === chDef.unlockWeapon) || {}).name);
-    if (chDef.unlockChar) unlockNames.push((CHARACTERS.find(c => c.id === chDef.unlockChar) || {}).name);
-    const unlockTxt = unlockNames.filter(Boolean).length ? ` · REWARD: ${unlockNames.filter(Boolean).join(' + ')}` : '';
+    // mission briefing for the SELECTED chapter — makes it obvious what you are about to play
+    const bossTxt = chDef.endless ? 'RANDOM BOSS EVERY 10 WAVES' : ((BOSSES[chDef.boss] || {}).name || '—');
+    const briefUnlocks = [];
+    if (chDef.unlockWeapon) briefUnlocks.push((PRIMARIES.find(w => w.id === chDef.unlockWeapon) || {}).name);
+    if (chDef.unlockChar) briefUnlocks.push((CHARACTERS.find(c => c.id === chDef.unlockChar) || {}).name);
+    const briefUnlockHtml = briefUnlocks.filter(Boolean).length
+      ? `<div class="lb-brief-item">${icon('star', 15)} <span>UNLOCKS: <b>${briefUnlocks.filter(Boolean).join(' + ')}</b></span></div>`
+      : '';
+    const brief = `<div class="lb-brief" style="--c:${cardColor(chDef.color)}">
+      <div class="lb-brief-cap">${icon('target', 15)} NOW SELECTING</div>
+      <div class="lb-brief-name">${chDef.endless ? 'ENDLESS MODE' : 'CHAPTER ' + chDef.id + ' — ' + chDef.name}</div>
+      <div class="lb-brief-grid">
+        <div class="lb-brief-item">${icon('skull', 15)} <span>${chDef.endless ? '<b>RANDOM</b> BOSS / 10 WAVES' : 'BOSS: <b>' + bossTxt + '</b>'}</span></div>
+        <div class="lb-brief-item">${icon('wave', 15)} <span>${chDef.endless ? '<b>∞</b> WAVES' : '<b>' + chDef.waves + '</b> WAVES'}</span></div>
+        <div class="lb-brief-item">${icon('gem', 15)} <span>REWARD: <b>+${chDef.gemReward}</b> GEMS</span></div>
+        ${briefUnlockHtml}
+      </div>
+      <div class="lb-brief-desc">${chDef.desc}</div>
+    </div>`;
+
+    // drifting food decorations behind the lobby
+    const decoIcons = ['fries', 'cherry', 'melon', 'banana', 'frosty', 'popcorn', 'cheese', 'chili', 'burger', 'ghost'];
+    const deco = decoIcons.map((ic, i) =>
+      `<div class="lb-deco" style="left:${4 + i * 9.6}% ;animation-delay:${(-i * 2.7).toFixed(1)}s;animation-duration:${(9 + (i % 5) * 2.2).toFixed(1)}s;--rot:${((i % 2) * 2 - 1) * 16}deg">${icon(ic, 44)}</div>`
+    ).join('');
 
     this.screensEl.innerHTML = `
       <div class="lobby">
+        ${deco}
+        <div class="lb-sun"></div>
         <div class="lb-top">
           <div class="lb-logo">FOOD<span>SURVIVOR</span></div>
           <div class="lb-chips">
@@ -415,18 +438,16 @@ export class UI {
             </div>
           </aside>
           <section class="lb-right">
-            <div class="lb-label"><span class="lb-dot" style="--c:#FFD93D"></span>PRIMARY WEAPON <em>LMB to attack · swap target with 1/2</em></div>
+            <div class="lb-label"><span class="lb-dot" style="--c:#FFD93D"></span>PRIMARY WEAPON</div>
             <div class="lb-wgrid">${weapCards}</div>
             <div class="lb-label lb-mt"><span class="lb-dot" style="--c:#A56BE8"></span>CHAPTER</div>
             <div class="lb-chrow">${chapterBtns}</div>
-            <div class="lb-chdesc">${chDef.desc}${unlockTxt}</div>
+            ${brief}
             <div class="lb-actions">
               <div class="lb-btnrow">
-                <button class="btn btn-gold" id="btn-armory">${icon('upgrade', 22)} ARMORY</button>
                 <button class="btn btn-purple" id="btn-gacha">${icon('capsule', 22)} GACHA</button>
                 <button class="btn btn-cyan" id="btn-cookex">${icon('book', 22)} COOKEX</button>
               </div>
-              <div class="lb-hint">WASD MOVE · MOUSE AIM · LMB ATTACK · RMB SKILL · SPACE DASH</div>
               <button class="btn btn-yellow lb-start" id="btn-start">${icon('play', 24)} START RUN</button>
             </div>
           </section>
@@ -444,7 +465,7 @@ export class UI {
         if (!weaponUnlocked(w)) { this.game.audio.play('ui_error'); this.toast(w.unlock === 'gacha' ? 'Unlock via GACHA' : 'Win Chapter ' + w.tag.replace('CH. ', '') + ' to unlock'); return; }
         g.lobby.weaponId = w.id; this.game.audio.play('ui_click'); this.renderLobby();
       }));
-    // per-card upgrade / evolve buttons (on the weapon cards themselves)
+    // per-card upgrade / evolve buttons (on the weapon cards themselves) — evolve fires the cutscene
     this.screensEl.querySelectorAll('[data-upgrade]').forEach(el =>
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -455,13 +476,15 @@ export class UI {
           if (r === true) {
             const evo = WEAPON_EVOLUTIONS[id];
             this.toast(evo.fruit ? 'RIPENED! ' + evo.name : 'EVOLVED! ' + evo.name);
+            this.showEvolveCutscene(id);
+            return;
           } else if (r === 'gems') this.toast('NOT ENOUGH GEMS');
         } else {
           const r = g.upgradeWeapon(id);
           if (r === true) this.toast('WEAPON UPGRADED — LV ' + g.wLevel(id));
           else if (r === 'gems') this.toast('NOT ENOUGH GEMS');
+          this.renderLobby();
         }
-        this.renderLobby();
       }));
     this.screensEl.querySelectorAll('[data-chapter]').forEach(el =>
       el.addEventListener('click', () => {
@@ -470,7 +493,6 @@ export class UI {
         g.lobby.chapterId = c.id; this.game.audio.play('ui_click'); this.renderLobby();
       }));
     this.screensEl.querySelector('#btn-gacha').addEventListener('click', () => { g.audio.play('ui_open'); this.renderGacha(); });
-    this.screensEl.querySelector('#btn-armory').addEventListener('click', () => { g.audio.play('ui_open'); this.renderArmory(); });
     this.screensEl.querySelector('#btn-cookex').addEventListener('click', () => { g.audio.play('ui_open'); this.renderCookex(); });
     this.screensEl.querySelector('#btn-start').addEventListener('click', () => g.startRun());
     this.screensEl.querySelector('#btn-sound').addEventListener('click', () => {
@@ -478,6 +500,12 @@ export class UI {
       g.audio.sfxOn = st.sound; g.audio.setMusicOn(st.sound);
       this.renderLobby();
     });
+    // gems banked by quitting a run show up as a toast on arrival
+    if (g._bankToast) {
+      this.toast('+' + g._bankToast + ' GEMS BANKED');
+      g.audio.play('p_gem', { vol: 0.9 });
+      g._bankToast = 0;
+    }
   }
 
   // ---------- GACHA ----------
@@ -573,70 +601,97 @@ export class UI {
     return `<div class="gacha-res new">${icon('star', 22)} NEW WEAPON UNLOCKED: <b>${r.weapon.name}</b>!</div>`;
   }
 
-  // ---------- WEAPON ARMORY (gem upgrade to LV5, then EVOLVE / RIPE) ----------
-  renderArmory() {
-    const s = store.load();
+  // ---------- EVOLVE / RIPE CUTSCENE — a bespoke, different show for EVERY weapon ----------
+  static EVOLVE_SHOWS = {
+    fries:   { theme: 'fries',   sfx0: 'w_fries',       sfx1: 'milestone' },
+    cherry:  { theme: 'cherry',  sfx0: 'w_cherry_boom', sfx1: 'milestone' },
+    melon:   { theme: 'melon',   sfx0: 'w_pop3',        sfx1: 'milestone' },
+    banana:  { theme: 'banana',  sfx0: 'w_banana_launch', sfx1: 'w_boom_big' },
+    frosty:  { theme: 'frosty',  sfx0: 'w_freeze',      sfx1: 'w_ice' },
+    popcorn: { theme: 'popcorn', sfx0: 'w_pop1',        sfx1: 'w_pop2' },
+    cheese:  { theme: 'cheese',  sfx0: 'w_crossbow',    sfx1: 'milestone' },
+    chili:   { theme: 'chili',   sfx0: 'w_chili_boom',  sfx1: 'milestone' },
+  };
+
+  showEvolveCutscene(id) {
     const g = this.game;
-    this.clearScreens();
-    this.setScreen('overlay');
-    const rows = PRIMARIES.filter(w => weaponUnlocked(w)).map(w => {
-      const lv = s.weaponLevels[w.id] || 1;
-      const evo = WEAPON_EVOLUTIONS[w.id];
-      const isEvo = s.evolved.includes(w.id);
-      const max = lv >= 5;
-      const cost = max ? EVOLVE_COST : WEAPON_UP_COSTS[lv - 1];
-      const can = s.gems >= cost;
-      const pips = [1, 2, 3, 4, 5].map(i => `<i class="pip ${i <= lv ? 'on' : ''} ${i === 5 ? 'pmax' : ''}"></i>`).join('');
-      const statBoost = isEvo
-        ? `+${Math.round((evo.dmgMul * (1 + 0.07 * 4) - 1) * 100)}% DMG`
-        : `+${(lv - 1) * 7}% DMG / -${(lv - 1) * 4}% CD`;
-      return `<div class="arm-card ${isEvo ? 'arm-evolved' : ''}" style="--c:${cardColor(w.color)}">
-        <div class="arm-icon">${icon(isEvo ? evo.icon : w.icon, 46)}</div>
-        <div class="arm-info">
-          <div class="arm-name">${isEvo ? evo.name : w.name}</div>
-          <div class="arm-pips">${pips}<span class="arm-statboost">${statBoost}</span></div>
-          ${isEvo
-            ? `<div class="arm-skill">${icon('star', 15)} <b>${evo.skill.name}</b></div><div class="arm-skilldesc">${evo.skill.desc}</div>`
-            : (max
-              ? `<div class="arm-skill">${icon('star', 15)} EVOLVES INTO: <b>${evo.name}</b> <span class="arm-tag">${evo.fruit ? 'RIPE (fruit)' : 'EVOLVED'}</span></div><div class="arm-skilldesc">${evo.skill.desc}</div>`
-              : `<div class="arm-skilldim">At LV5: evolve for 1 exclusive skill</div>`)}
-        </div>
-        <div class="arm-actions">
-          ${isEvo
-            ? `<div class="arm-evolved-badge">${evo.fruit ? 'RIPE' : 'EVOLVED'} · ${evo.name}</div>`
-            : (max
-              ? `<button class="btn btn-yellow btn-sm arm-btn" data-evolve="${w.id}" ${can ? '' : 'disabled'}>${icon('upgrade', 15)} EVOLVE · ${EVOLVE_COST} ${icon('gem', 15)}</button>`
-              : `<button class="btn btn-cyan btn-sm arm-btn" data-up="${w.id}" ${can ? '' : 'disabled'}>${icon('upgrade', 15)} UPGRADE · ${cost} ${icon('gem', 15)}</button>`)}
-        </div>
-      </div>`;
-    }).join('');
-    this.screensEl.innerHTML = `
-      <div class="modal modal-wide">
-        <div class="modal-title" style="--c:#FFC93C">WEAPON ARMORY</div>
-        <div class="gacha-top">
-          <div class="econ-chip big">${icon('gem', 24)} <b>${s.gems}</b> GEMS</div>
-          <div class="gacha-info">Upgrade weapons to <b>LV 5</b>, then EVOLVE them.<br>Fruit weapons become <b>RIPE</b> — the rest get <b>EVOLVED</b>.</div>
-        </div>
-        <div class="arm-list">${rows}</div>
-        <div class="lobby-actions"><button class="btn btn-cyan" id="btn-arm-back">BACK</button></div>
-      </div>`;
-    this.screensEl.querySelectorAll('[data-up]').forEach(el =>
-      el.addEventListener('click', () => {
-        const r = g.upgradeWeapon(el.dataset.up);
-        if (r === true) { this.toast('WEAPON UPGRADED — LV ' + g.wLevel(el.dataset.up)); }
-        else if (r === 'gems') this.toast('NOT ENOUGH GEMS');
-        this.renderArmory();
-      }));
-    this.screensEl.querySelectorAll('[data-evolve]').forEach(el =>
-      el.addEventListener('click', () => {
-        const r = g.evolveWeapon(el.dataset.evolve);
-        if (r === true) {
-          const evo = WEAPON_EVOLUTIONS[el.dataset.evolve];
-          this.toast(evo.fruit ? 'RIPENED! ' + evo.name : 'EVOLVED! ' + evo.name);
-        } else if (r === 'gems') this.toast('NOT ENOUGH GEMS');
-        this.renderArmory();
-      }));
-    this.screensEl.querySelector('#btn-arm-back').addEventListener('click', () => { g.audio.play('ui_click'); this.renderLobby(); });
+    const w = PRIMARIES.find(x => x.id === id);
+    const evo = WEAPON_EVOLUTIONS[id];
+    const show = UI.EVOLVE_SHOWS[id] || { theme: 'fries', sfx0: 'milestone', sfx1: 'gacha_new' };
+    const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+
+    // ---- weapon-specific particle fields (every weapon gets its own choreography) ----
+    let field = '';
+    if (show.theme === 'fries') {
+      // golden blades rain + double shockwave
+      for (let i = 0; i < 18; i++) field += `<i class="ev-fry" style="left:${rnd(2, 96)}%;animation-delay:${rnd(0, 1.2)}s;animation-duration:${rnd(1, 1.8)}s;height:${rnd(46, 120)}px"></i>`;
+      field += `<div class="ev-ring"></div><div class="ev-ring r2"></div>`;
+    } else if (show.theme === 'cherry') {
+      // cherry bombs drop and blossom into juice rings
+      for (let i = 0; i < 15; i++) field += `<i class="ev-cherry" style="left:${rnd(4, 92)}%;animation-delay:${rnd(0, 1.3)}s;animation-duration:${rnd(1.2, 2)}s"></i>`;
+      field += `<div class="ev-ring juice"></div><div class="ev-ring juice r2"></div>`;
+    } else if (show.theme === 'melon') {
+      // orbiting seed vortex + rising juice geysers
+      field += `<div class="ev-orbit">`;
+      for (let i = 0; i < 14; i++) field += `<i class="ev-seed" style="transform:rotate(${i * (360 / 14)}deg) translateX(${130 + (i % 3) * 34}px)"></i>`;
+      field += `</div>`;
+      for (let i = 0; i < 10; i++) field += `<i class="ev-juice" style="left:${rnd(6, 90)}%;animation-delay:${rnd(0, 1.5)}s;animation-duration:${rnd(1.2, 2.1)}s"></i>`;
+    } else if (show.theme === 'banana') {
+      // spinning banana rainstorm + golden nuke flash
+      for (let i = 0; i < 14; i++) field += `<i class="ev-banana" style="left:${rnd(3, 93)}%;animation-delay:${rnd(0, 1.2)}s;animation-duration:${rnd(1.1, 1.9)}s"></i>`;
+      field += `<div class="ev-goldflash"></div><div class="ev-ring"></div><div class="ev-ring r2"></div>`;
+    } else if (show.theme === 'frosty') {
+      // blizzard snowfall + frost cracks
+      for (let i = 0; i < 26; i++) field += `<i class="ev-snow" style="left:${rnd(0, 99)}%;animation-delay:${rnd(0, 2)}s;animation-duration:${rnd(2.2, 4)}s;opacity:${rnd(0.5, 1)}"></i>`;
+      field += `<div class="ev-crack c1"></div><div class="ev-crack c2"></div><div class="ev-crack c3"></div>`;
+    } else if (show.theme === 'popcorn') {
+      // kernels popping up everywhere + butter droplets
+      for (let i = 0; i < 22; i++) field += `<i class="ev-pop" style="left:${rnd(3, 95)}%;animation-delay:${rnd(0, 1.6)}s;animation-duration:${rnd(0.9, 1.6)}s"></i>`;
+      for (let i = 0; i < 8; i++) field += `<i class="ev-butter" style="left:${rnd(5, 92)}%;animation-delay:${rnd(0.4, 1.8)}s"></i>`;
+    } else if (show.theme === 'cheese') {
+      // spinning mega-wedge + shard scythe sweep
+      field += `<div class="ev-wedge">${icon('cheeseShard', 150)}</div>`;
+      for (let i = 0; i < 14; i++) field += `<i class="ev-shard" style="animation-delay:${rnd(0, 1.4)}s;--dx:${rnd(-40, 40)}vw;--dy:${rnd(-30, 30)}vh"></i>`;
+    } else if (show.theme === 'chili') {
+      // dragon fire: flame wall + heat sweep + embers
+      for (let i = 0; i < 14; i++) field += `<i class="ev-flame" style="left:${rnd(0, 96)}%;animation-delay:${rnd(0, 1)}s;animation-duration:${rnd(1.4, 2.4)}s"></i>`;
+      for (let i = 0; i < 12; i++) field += `<i class="ev-ember" style="left:${rnd(0, 99)}%;animation-delay:${rnd(0, 2)}s;animation-duration:${rnd(1.6, 3)}s"></i>`;
+      field += `<div class="ev-sweep"></div>`;
+    }
+
+    const el = document.createElement('div');
+    el.className = `evolve-cut evo-${show.theme}`;
+    el.innerHTML = `
+      <div class="ev-sky"></div>
+      ${field}
+      <div class="ev-center">
+        <div class="ev-old">${icon(w.icon, 42)}<span>${w.name} LV 5</span></div>
+        <div class="ev-arrow">${icon('upgrade', 40)}</div>
+        <div class="ev-disc" style="--c:${w.color}"><div class="ev-disc-glow"></div>${icon(evo.icon, 112)}</div>
+        <div class="ev-newname" style="--c:${w.color}">${evo.name}</div>
+        <div class="ev-tag">${evo.fruit ? 'RIPE' : 'EVOLVED'} · ${evo.skill.name}</div>
+        <div class="ev-skill">${evo.skill.desc}</div>
+      </div>
+      <div class="ev-hint">CLICK ANYWHERE TO CONTINUE</div>`;
+    // kill any previous evolve overlay + its timers, then attach ABOVE the screens layer
+    // (screensEl is wiped by renderLobby, which stale close-timers call — the show must survive it)
+    if (this._evoCut) { this._evoCut.el.remove(); clearTimeout(this._evoCut.t1); clearTimeout(this._evoCut.t2); clearTimeout(this._evoCut.t3); clearTimeout(this._evoCut.t4); }
+    this.root.appendChild(el);
+    g.audio.play(show.sfx0, { vol: 1 });
+    g.audio.play('gacha_roll', { vol: 0.5 });
+    // reveal beats: disc slam + legendary name
+    const t3 = setTimeout(() => { g.audio.play('gacha_new', { vol: 1 }); g.audio.play(show.sfx1, { vol: 0.9 }); }, 2050);
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      this._evoCut = null;
+      el.remove();
+      this.renderLobby();
+    };
+    const t1 = setTimeout(() => el.addEventListener('click', close), 900); // no accidental instant skip
+    const t2 = setTimeout(close, 9500);
+    this._evoCut = { el, t1, t2, t3 };
   }
 
   // ---------- COOKEX (bestiary recipe book) ----------
@@ -720,9 +775,9 @@ export class UI {
     const cards = offers.map((o, i) => {
       const rarCol = { common: '#9BE24B', rare: '#4CD7E8', epic: '#A56BE8', special: '#FFD93D' }[o.rarity || 'common'];
       const tag = o.kind === 'unique' ? 'UNIQUE SKILL' : (o.kind === 'weapon' ? 'NEW WEAPON' : 'STAT UP');
-      const lvTxt = o.owned ? `<div class="up-lv">LV ${o.owned + 1}</div>` : '';
+      const lvTxt = (o.kind === 'stat' && o.owned) ? `<div class="up-lv">OWNED ×${o.owned}</div>` : '';
       const bg = cardColor(o.color), tx = cardTx(bg);
-      return `<div class="upcard card-pop" data-up="${i}" style="--c:${bg};--tx:${tx.color};--txsh:${tx.shadow};--d:${i * 80}ms">
+      return `<div class="upcard card-pop rar-${o.rarity || 'common'}" data-up="${i}" style="--c:${bg};--tx:${tx.color};--txsh:${tx.shadow};--rar:${rarCol};--d:${i * 80}ms">
         <div class="up-tag" style="background:${rarCol}">${tag}</div>
         <div class="up-ic">${icon(o.icon, 56)}</div>
         <div class="up-name">${o.name}</div>
@@ -780,25 +835,35 @@ export class UI {
     const slots = g.run.weapons;
     const cards = offers.map((it, i) => {
       const sold = soldIds.includes(it.id);
-      const afford = g.run.money >= it.price;
+      const price = g.priceFor(it);
+      const afford = g.run.money >= price;
       const isWeapon = it.kind === 'secondary';
+      const isStat = it.kind === 'stat';
+      const stacks = isStat ? (g.player.upgrades[it.item.id] || 0) : 0;
       const replaceTxt = isWeapon && slots[1] ? `REPLACES ${slots[1].def.name}` : '';
       const bg = cardColor(it.color), tx = cardTx(bg);
-      return `<div class="shopcard card-pop ${sold ? 'sold' : ''} ${this.lastBoughtId === it.id ? 'card-bought' : ''}" data-shop="${i}" style="--c:${bg};--tx:${tx.color};--txsh:${tx.shadow};--d:${i * 55}ms">
-        <div class="badge">${icon(isWeapon ? 'cart' : 'bag', 20)}</div>
+      return `<div class="shopcard card-pop ${sold ? 'sold' : ''} ${this.lastBoughtId === it.id ? 'card-bought' : ''} ${isStat ? 'is-stat' : ''}" data-shop="${i}" style="--c:${bg};--tx:${tx.color};--txsh:${tx.shadow};--d:${i * 55}ms">
+        <div class="badge">${icon(isWeapon ? 'cart' : (isStat ? 'upgrade' : 'bag'), 20)}</div>
+        ${isStat && stacks > 0 ? `<div class="shop-stacks">×${stacks}</div>` : ''}
+        ${isStat ? '<div class="shop-rising">PRICE RISES</div>' : ''}
         <div class="wcard-top">${icon(it.icon, 48)}</div>
         <div class="wcard-band"><div class="wcard-title">${it.name}</div></div>
         <div class="shop-desc">${it.desc}${replaceTxt ? `<br><b>${replaceTxt}</b>` : ''}</div>
-        <div class="shop-price ${afford ? '' : 'cant'}">${sold ? 'SOLD' : it.price + ' ' + icon('coin', 15)}</div>
+        <div class="shop-price ${afford ? '' : 'cant'}">${sold ? 'SOLD' : price + ' ' + icon('coin', 15)}</div>
       </div>`;
     }).join('');
+    const rr = g.rerollCost();
+    const canReroll = g.run.money >= rr;
     this.screensEl.innerHTML = `
       <div class="modal">
         <div class="modal-title" style="--c:#FF9D3C">SHOP</div>
-        <div class="shop-money">${icon('coin', 26)} <b>${g.run.money}</b></div>
+        <div class="shop-top">
+          <div class="shop-money">${icon('coin', 26)} <b>${g.run.money}</b></div>
+          <div class="shop-note">UPGRADE PRICES CLIMB EVERY PURCHASE · REROLL COST ESCALATES THIS SHOP</div>
+        </div>
         <div class="shop-row">${cards}</div>
         <div class="lobby-actions">
-          <button class="btn btn-cyan" id="btn-refresh">${icon('refresh', 22)} REROLL · 12</button>
+          <button class="btn btn-cyan ${canReroll ? '' : 'disabled'}" id="btn-refresh">${icon('refresh', 22)} REROLL · ${rr} ${icon('coin', 16)}</button>
           <button class="btn btn-yellow" id="btn-shop-done">NEXT WAVE »</button>
         </div>
       </div>`;
@@ -824,7 +889,6 @@ export class UI {
           <div>${icon('coin', 20)} ${g.run.money}</div>
           <div>${icon('gem', 20)} ${s.gems + g.run.gemsEarned}</div>
         </div>
-        <div class="pause-controls">WASD MOVE · MOUSE AIM · LMB ATTACK · RMB SKILL · SPACE DASH · 1/2 SWAP</div>
         <div class="lobby-actions">
           <button class="btn btn-cyan" id="btn-sfx">SFX: ${s.sound ? 'ON' : 'OFF'}</button>
           <button class="btn btn-purple" id="btn-music">MUSIC: ${s.music ? 'ON' : 'OFF'}</button>
