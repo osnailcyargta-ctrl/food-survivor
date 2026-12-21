@@ -692,7 +692,11 @@ export class Projectile {
     this.onHit = opts.onHit || null;       // fn(enemy)
     this.canCrit = opts.canCrit !== false;
     this.hits = new Set();
+    this.rehit = opts.rehit || 0;        // seconds before the SAME enemy can be hit again (rolling weapons)
+    this.lastHit = this.rehit > 0 ? {} : null;
+    this.age = 0;
     this.spin = opts.spin || 0;
+    this.onRicochet = opts.onRicochet || null; // fired when the pizza disc bounces off the arena rim
     this.riseSafe = !!opts.riseSafe;   // ignore enemy hits while flying upward (lobbed slams)
     this.explosive = !!opts.explosive; // red explosive arrow (cheese crossbow unique)
     this.hitGround = false;
@@ -703,6 +707,7 @@ export class Projectile {
   update(dt) {
     const g = this.game;
     this.life -= dt;
+    this.age += dt;
     if (this.life <= 0) { this.kill(true); return; }
 
     if (this.type === 'boomerang') {
@@ -731,6 +736,25 @@ export class Projectile {
     // lobbed explodes on ground
     if (this.gravity > 0 && this.pos.y <= 0.25 && this.vy < 0) { this.kill(); return; }
 
+    // PIZZA CUTTER: the rolling disc RICOCHETS off the arena rim instead of dying there
+    if (this.type === 'pizza') {
+      const rim = ARENA_R - 1.2;
+      const rr2 = Math.hypot(this.pos.x, this.pos.z);
+      if (rr2 > rim) {
+        const nx = this.pos.x / (rr2 || 1), nz = this.pos.z / (rr2 || 1);
+        const dot = this.vx * nx + this.vz * nz;
+        if (dot > 0) {
+          this.vx -= 2 * dot * nx;
+          this.vz -= 2 * dot * nz;
+          this.pos.x = nx * rim;
+          this.pos.z = nz * rim;
+          this.bounces -= 1;
+          if (this.onRicochet) this.onRicochet();
+          if (this.bounces < 0) { this.kill(); return; }
+        }
+      }
+    }
+
     // trail
     if (this.trailColor && Math.random() < 0.8) {
       g.ps.spawn({ x: this.pos.x, y: this.pos.y, z: this.pos.z, color: this.trailColor, speed: 0.2, up: 0.2, life: 0.25, size: 0.28, gravity: 0, spread: 0.3 });
@@ -743,15 +767,23 @@ export class Projectile {
   checkHitsEnemies() {
     const g = this.game;
     for (const e of g.enemies) {
-      if (!e.alive || e.spawnT > 0 || this.hits.has(e.uid)) continue;
+      if (!e.alive || e.spawnT > 0) continue;
+      if (this.rehit > 0) {
+        // rolling weapons re-grate the same enemy after a short window
+        if (this.age - (this.lastHit[e.uid] !== undefined ? this.lastHit[e.uid] : -99) < this.rehit) continue;
+      } else if (this.hits.has(e.uid)) continue;
       if (this.riseSafe && this.vy > 0 && this.pos.y > 0.7) continue; // still flying up
       const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z;
       const rr = e.radius + this.radius;
       if (dx * dx + dz * dz < rr * rr && this.pos.y < 1.6 + e.radius) {
-        this.hits.add(e.uid);
+        if (this.rehit > 0) this.lastHit[e.uid] = this.age;
+        else this.hits.add(e.uid);
         if (this.onHit) this.onHit(e);
         g.damageEnemy(e, this.dmg, { canCrit: this.canCrit, kbDir: { x: this.vx, z: this.vz } });
-        if (this.pierce > 0) { this.pierce--; }
+        if (this.rehit > 0) {
+          // rolling weapons keep rolling straight through the crowd (bounces are saved for the walls)
+        }
+        else if (this.pierce > 0) { this.pierce--; }
         else if (this.bounces > 0) {
           this.bounces--;
           // reflect to nearest other enemy
@@ -828,6 +860,7 @@ export class Pickup {
     if (this.kind === 'coin') {
       const amt = Math.max(1, Math.round(this.value * p.moneyGain));
       g.run.money += amt;
+      if (g.run.stats) g.run.stats.coins += amt;   // DAILY MENU tracker
       g.audio.play('p_coin', { vol: 0.55, throttle: 60 });
     } else if (this.kind === 'xp') {
       g.addXp(Math.max(1, Math.round(this.value * p.xpGain)));

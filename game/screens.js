@@ -4,7 +4,8 @@ import {
   WEAPONS, PRIMARIES, SECONDARIES, CHARACTERS, CHAPTERS, GACHA_POOL, GACHA_COST, GACHA_DUPE_REFUND,
   STAT_UPGRADES, WEAPON_UNIQUES, GENERAL_UNIQUES, ENEMIES, BOSSES, ENEMY_INFO,
   WEAPON_EVOLUTIONS, WEAPON_UP_COSTS, EVOLVE_COST,
-  store, weaponUnlocked, charUnlocked, chapterUnlocked,
+  RECIPES, RECIPES_NEEDED, DAILY_MISSIONS, DAILY_BONUS_ALL, DAILY_STREAK_STEP, DAILY_STREAK_BONUS,
+  store, weaponUnlocked, charUnlocked, chapterUnlocked, getDaily,
 } from './data.js';
 import { drawEnemy } from './sprites.js';
 
@@ -84,6 +85,7 @@ export class UI {
           <div class="hud-group hud-coin"><span class="hud-ic">${icon('coin', 26)}</span><span id="hud-money">0</span></div>
           <div class="hud-group hud-gem"><span class="hud-ic">${icon('gem', 26)}</span><span id="hud-gems">0</span></div>
         </div>
+        <div class="xpbar"><div class="xpbar-fill" id="xp-fill"></div><span class="xpbar-lv" id="hud-lv2">LV 1</span></div>
         <div id="bossbar" class="hidden"><div class="bossbar-name" id="boss-name">BOSS</div><div class="bossbar-track"><div class="bossbar-fill" id="boss-fill"></div></div></div>
         <div class="hud-bottom">
           <div class="hud-slots">
@@ -213,6 +215,10 @@ export class UI {
     fill.style.background = hpPct > 0.5 ? 'linear-gradient(#ff5e8a,#f43f5e)' : (hpPct > 0.25 ? '#ff9d3c' : '#f43f5e');
     this.root.querySelector('#hp-num').textContent = Math.ceil(p.hp);
     this.root.querySelector('#hud-lv').textContent = 'LV ' + g.run.level;
+    const lv2 = this.root.querySelector('#hud-lv2');
+    if (lv2) lv2.textContent = 'LV ' + g.run.level;
+    const xpFill = this.root.querySelector('#xp-fill');
+    if (xpFill) xpFill.style.width = Math.min(100, (g.run.xp / g.run.xpNeed) * 100) + '%';
     this.root.querySelector('#hud-money').textContent = this.fmt(g.run.money);
     this.root.querySelector('#hud-gems').textContent = this.fmt(store.load().gems + g.run.gemsEarned);
     const ch = g.run.chapterDef;
@@ -366,6 +372,7 @@ export class UI {
   static KIND_LABEL = {
     melee: 'MELEE SWORD', lob: 'ARC GRENADE', shoot: 'RAPID FIRE', charge: 'CHARGE CANNON',
     ice: 'FROST SLAM', popcorn: 'BOUNCE GUN', pierce: 'PIERCE BOW', flame: 'FLAME STREAM',
+    ricochet: 'BOUNCE SAW', spin: 'SPIN CLUB',
   };
   // normalized stat bars across all primaries (computed once)
   static WS_MAX = (() => {
@@ -377,9 +384,26 @@ export class UI {
     }
     return { dps, spd, rng };
   })();
+  // ACCURATE stat bars: crowd-DPS per weapon measured by the real DPS harness
+  // (scripts/balance_test.mjs runs the ACTUAL weapon fire code against dummy targets).
+  // single = DPS vs 1 target, crowd = DPS spread over a 5-target pack.
+  static WSIM = {"fries":{"single":21.3,"crowd":43.2},"cherry":{"single":31.5,"crowd":193.1},"melon":{"single":27.1,"crowd":63.3},"banana":{"single":45.2,"crowd":246.9},"frosty":{"single":53,"crowd":104.5},"popcorn":{"single":19.6,"crowd":119.8},"cheese":{"single":32.5,"crowd":64.6},"chili":{"single":32.5,"crowd":163.4},"pizzaCutter":{"single":21,"crowd":64.7},"clubpop":{"single":26.7,"crowd":133.7}};
   static wBars(w) {
     const s = w.stats;
     const p = (v, max, e = 0.72) => Math.round(Math.min(100, Math.max(8, Math.pow(v / max, e) * 100)));
+    if (UI.WSIM && UI.WSIM[w.id]) {
+      const vals = Object.values(UI.WSIM);
+      const maxCrowd = Math.max(...vals.map(v => v.crowd));
+      const maxSingle = Math.max(...vals.map(v => v.single));
+      const v = UI.WSIM[w.id];
+      // DAMAGE bar = crowd DPS (it is a horde game); keep SPEED/RANGE exact from stats
+      return {
+        dps: p(v.crowd, maxCrowd),
+        spd: p(1 / s.cd, UI.WS_MAX.spd, 0.6),
+        rng: p(s.range, UI.WS_MAX.rng, 0.8),
+        _single: p(v.single, maxSingle),
+      };
+    }
     return {
       dps: p(s.dmg * (s.count || 1) / s.cd, UI.WS_MAX.dps),
       spd: p(1 / s.cd, UI.WS_MAX.spd, 0.6),
@@ -404,8 +428,14 @@ export class UI {
     const bars = UI.wBars(wc);
     const selLv = s.weaponLevels[wc.id] || 1;
     const selEvo = s.evolved.includes(wc.id) ? WEAPON_EVOLUTIONS[wc.id] : null;
+    // DAILY / INVENTORY notification dots: green when something can be claimed / crafted
+    const dly = getDaily();
+    const dailyReady = dly.mids.some(mid => !dly.claimed.includes(mid) &&
+      (dly.prog[mid] || 0) >= ((DAILY_MISSIONS.find(m => m.id === mid) || { target: Infinity }).target));
+    const craftReady = Object.values(RECIPES).some(r =>
+      (s.recipes[r.id] || 0) >= RECIPES_NEEDED && !s.unlockedWeapons.includes(r.weapon));
 
-    const lockHint = (w) => w.unlock === 'gacha' ? 'ROLL THE GACHA' : 'CLEAR CH. ' + w.tag.replace('CH. ', '');
+    const lockHint = (w) => w.unlock === 'gacha' ? 'ROLL THE GACHA' : (w.unlock === 'recipe' ? 'CRAFT THE RECIPE' : 'CLEAR CH. ' + w.tag.replace('CH. ', ''));
     const weapCards = PRIMARIES.map(w => {
       const un = weaponUnlocked(w);
       const sel = selWeap === w.id;
@@ -415,16 +445,17 @@ export class UI {
       const maxLv = lv >= 5;
       const upCost = WEAPON_UP_COSTS[lv - 1];
       const canPay = maxLv ? s.gems >= EVOLVE_COST : s.gems >= upCost;
-      return `<div class="lw ${sel ? 'sel' : ''} ${un ? '' : 'locked'} ${un && isEvo ? 'has-evo' : ''} ${un && !isEvo && lv >= 5 ? 'evo-ready' : ''}" data-weapon="${w.id}" style="--c:${cardColor(w.color)}">
+      const hasEvo = !!evo;
+      return `<div class="lw ${sel ? 'sel' : ''} ${un ? '' : 'locked'} ${un && isEvo ? 'has-evo' : ''} ${un && !isEvo && lv >= 5 && hasEvo ? 'evo-ready' : ''}" data-weapon="${w.id}" style="--c:${cardColor(w.color)}">
         ${sel && un ? '<div class="lw-ribbon">EQUIPPED</div>' : ''}
         ${un && isEvo ? `<div class="lw-evo">${evo.fruit ? 'RIPE' : 'EVOLVED'}</div>` : (un && lv > 1 ? `<div class="lw-lv">LV ${lv}</div>` : '')}
         ${un ? '' : `<div class="lw-lock">${icon('lock', 20)}<span>${lockHint(w)}</span></div>`}
         <div class="lw-art">${icon(un && isEvo ? evo.icon : w.icon, 54)}</div>
         <div class="lw-name">${un && isEvo ? evo.name : w.name}</div>
         <div class="lw-kind">${UI.KIND_LABEL[w.stats.kind] || 'WEAPON'}</div>
-        ${un && !isEvo ? `<button class="lw-up ${maxLv ? 'is-evolve' : ''} ${canPay ? '' : 'cant'}" data-upgrade="${w.id}" title="${maxLv ? `Evolve into ${evo.name} · ${EVOLVE_COST} gems` : `Upgrade to LV ${lv + 1} · ${upCost} gems`}">
+        ${un && !isEvo && (!maxLv || hasEvo) ? `<button class="lw-up ${maxLv ? 'is-evolve' : ''} ${canPay ? '' : 'cant'}" data-upgrade="${w.id}" title="${maxLv ? `Evolve into ${evo.name} · ${EVOLVE_COST} gems` : `Upgrade to LV ${lv + 1} · ${upCost} gems`}">
           ${icon('upgrade', 15)}<span>${maxLv ? `EVOLVE · ${EVOLVE_COST}` : `LV ${lv}▸${lv + 1} · ${upCost}`}</span>
-        </button>` : ''}
+        </button>` : (un && !isEvo && maxLv && !hasEvo ? `<div class="lw-max">MAX LV</div>` : '')}
       </div>`;
     }).join('');
 
@@ -520,6 +551,8 @@ export class UI {
             ${brief}
             <div class="lb-actions">
               <div class="lb-btnrow">
+                <button class="btn btn-pink" id="btn-daily">${icon('dailyBoard', 22)} DAILY<span class="btn-dot" id="dot-daily" ${dailyReady ? '' : 'hidden'}></span></button>
+                <button class="btn btn-gold" id="btn-inventory">${icon('bag', 22)} INVENTORY<span class="btn-dot" id="dot-inv" ${craftReady ? '' : 'hidden'}></span></button>
                 <button class="btn btn-purple" id="btn-gacha">${icon('capsule', 22)} GACHA</button>
                 <button class="btn btn-cyan" id="btn-cookex">${icon('book', 22)} COOKEX</button>
                 <button class="btn btn-dark" id="btn-settings">${icon('gear', 22)} SETTINGS</button>
@@ -571,6 +604,8 @@ export class UI {
     this.screensEl.querySelector('#btn-gacha').addEventListener('click', () => { g.audio.play('ui_open'); this.renderGacha(); });
     this.screensEl.querySelector('#btn-cookex').addEventListener('click', () => { g.audio.play('ui_open'); this.renderCookex(); });
     this.screensEl.querySelector('#btn-settings').addEventListener('click', () => { g.audio.play('ui_open'); this.renderSettings(); });
+    this.screensEl.querySelector('#btn-daily').addEventListener('click', () => { g.audio.play('ui_open'); this.renderDaily(); });
+    this.screensEl.querySelector('#btn-inventory').addEventListener('click', () => { g.audio.play('ui_open'); this.renderInventory(); });
     this.screensEl.querySelector('#btn-start').addEventListener('click', () => g.startRun());
     this.screensEl.querySelector('#btn-sound').addEventListener('click', () => {
       const st = store.load(); st.sound = !st.sound; st.music = st.sound; store.save();
@@ -825,6 +860,138 @@ export class UI {
     return cv;
   }
 
+  // ---------- DAILY MENU (3 missions / day + streak) ----------
+  renderDaily() {
+    const s = store.load();
+    const g = this.game;
+    this.clearScreens();
+    this.setScreen('overlay');
+    const d = getDaily();
+    const allDone = d.claimed.length >= d.mids.length;
+    const rows = d.mids.map(mid => {
+      const m = DAILY_MISSIONS.find(x => x.id === mid);
+      if (!m) return '';
+      const prog = Math.min(m.target, d.prog[mid] || 0);
+      const done = prog >= m.target;
+      const claimed = d.claimed.includes(mid);
+      const pct = Math.min(100, (prog / m.target) * 100);
+      return `<div class="daily-row ${claimed ? 'claimed' : ''}" style="--c:#FFD93D">
+        <div class="daily-ic">${icon(m.icon, 32)}</div>
+        <div class="daily-mid">
+          <div class="daily-name">${m.name}</div>
+          <div class="daily-desc">${m.desc}</div>
+          <div class="daily-track"><div class="daily-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        </div>
+        <div class="daily-side">
+          <div class="daily-progtxt">${prog.toLocaleString()} / ${m.target.toLocaleString()}</div>
+          <button class="btn ${claimed ? 'btn-dark disabled' : (done ? 'btn-yellow' : 'btn-dark disabled')} btn-sm" data-claim="${mid}">${claimed ? 'CLAIMED' : `+${m.reward} ${icon('gem', 14)}`}</button>
+        </div>
+      </div>`;
+    }).join('');
+    this.screensEl.innerHTML = `
+      <div class="modal">
+        <div class="modal-title" style="--c:#FF5E8A">DAILY MENU</div>
+        <div class="gacha-top">
+          <div class="econ-chip big">${icon('gem', 24)} <b>${s.gems}</b> GEMS</div>
+          <div class="econ-chip big">${icon('fire', 20)} STREAK <b>${d.streak}</b></div>
+          <div class="gacha-info">Claim <b>ALL 3</b> for <b>+${DAILY_BONUS_ALL} gems</b> &amp; +1 streak — every <b>${DAILY_STREAK_STEP}th</b> streak day pays <b>+${DAILY_STREAK_BONUS}!</b> New missions every day.</div>
+        </div>
+        <div class="daily-list">${rows}</div>
+        ${allDone ? `<div class="daily-alldone">${icon('star', 18)} ALL MISSIONS DONE — come back tomorrow!</div>` : ''}
+        <div class="lobby-actions">
+          <button class="btn btn-cyan" id="btn-daily-back">BACK</button>
+        </div>
+      </div>`;
+    this.screensEl.querySelector('#btn-daily-back').addEventListener('click', () => { g.audio.play('ui_click'); this.renderLobby(); });
+    this.screensEl.querySelectorAll('[data-claim]').forEach(btn =>
+      btn.addEventListener('click', () => {
+        const res = g.claimDaily(btn.dataset.claim);
+        if (!res) { g.audio.play('ui_error', { vol: 0.5 }); return; }
+        g.audio.play('p_coin', { vol: 1 });
+        let msg = '+' + res.gems + ' GEMS CLAIMED';
+        if (res.streakBonus) msg += ' · STREAK BONUS +' + res.streakBonus + '!';
+        else if (res.allDone) msg += ' · ALL DONE +' + (DAILY_BONUS_ALL) + '!';
+        this.toast(msg);
+        this.renderDaily();
+      }));
+  }
+
+  // ---------- INVENTORY (recipe crafting grid, default 5x3, grows a spare row) ----------
+  renderInventory(selId) {
+    const s = store.load();
+    const g = this.game;
+    this.clearScreens();
+    this.setScreen('overlay');
+    const entries = Object.values(RECIPES)
+      .map(r => ({ r, n: s.recipes[r.id] || 0, owned: s.unlockedWeapons.includes(r.weapon) }))
+      .filter(e => e.n > 0 || (selId && e.r.id === selId));
+    // grid: 5 columns, default 3 rows; the Y axis grows (always keeping one spare empty row)
+    const rows = Math.max(3, Math.ceil(entries.length / 5) + 1);
+    const cells = [];
+    entries.forEach(e => {
+      const sel = selId === e.r.id;
+      const craftable = e.n >= RECIPES_NEEDED && !e.owned;
+      cells.push(`<div class="inv-slot ${sel ? 'sel' : ''} ${craftable ? 'craftable' : ''}" data-inv="${e.r.id}" style="--c:${cardColor(e.r.color)}" title="${e.r.name}">
+        <div class="inv-cnt">x${e.n}</div>
+        <div class="inv-art">${icon(e.r.icon, 42)}</div>
+        <div class="inv-badge">${icon('recipe', 20)}</div>
+        ${e.owned ? '<div class="inv-owned">OWNED</div>' : ''}
+      </div>`);
+    });
+    while (cells.length < rows * 5) cells.push('<div class="inv-slot empty"></div>');
+    // detail / craft panel
+    let detail = `<div class="inv-detail empty-hint">${icon('recipe', 34)}<div>Select a recipe to inspect it.<br>Bosses from <b>CH. 3+</b> drop 3 random recipes. Collect <b>${RECIPES_NEEDED} of one kind</b> to craft that weapon!</div></div>`;
+    if (selId) {
+      const r = RECIPES[selId];
+      const n = s.recipes[selId] || 0;
+      const w = WEAPONS.find(x => x.id === r.weapon);
+      const owned = s.unlockedWeapons.includes(r.weapon);
+      const canCraft = n >= RECIPES_NEEDED && !owned;
+      const pips = Array.from({ length: RECIPES_NEEDED }, (_, i) =>
+        `<span class="pip ${i < n ? 'full' : ''}"></span>`).join('');
+      detail = `<div class="inv-detail" style="--c:${cardColor(r.color)}">
+        <div class="inv-detail-top">
+          <div class="inv-detail-ic">${icon(w.icon, 64)}</div>
+          <div class="inv-detail-info">
+            <div class="inv-detail-name" style="--c:${cardColor(r.color)}">${r.name}</div>
+            <div class="inv-detail-weapon">${w.name} · ${UI.KIND_LABEL[w.stats.kind] || 'WEAPON'}${owned ? ' · <b>OWNED</b>' : ''}</div>
+            <div class="inv-detail-desc">${w.desc}</div>
+          </div>
+        </div>
+        <div class="inv-pips">${pips}<span class="pip-txt">${n} / ${RECIPES_NEEDED}</span></div>
+        <button class="btn ${canCraft ? 'btn-yellow' : 'btn-dark disabled'}" id="btn-craft">${owned ? 'ALREADY OWNED' : (canCraft ? `CRAFT ${w.name}` : `NEED ${RECIPES_NEEDED - n} MORE`)}</button>
+      </div>`;
+    }
+    this.screensEl.innerHTML = `
+      <div class="modal modal-wide">
+        <div class="modal-title" style="--c:#FFC93C">INVENTORY</div>
+        <div class="gacha-top">
+          <div class="econ-chip big">${icon('gem', 24)} <b>${s.gems}</b> GEMS</div>
+          <div class="gacha-info">Every weapon except chapter unlocks has its own recipe. <b>PIZZA CUTTER</b> and <b>CLUBPOP</b> can ONLY be crafted here.</div>
+        </div>
+        <div class="inv-layout">
+          <div class="inv-grid">${cells.join('')}</div>
+          ${detail}
+        </div>
+        <div class="lobby-actions">
+          <button class="btn btn-cyan" id="btn-inv-back">BACK</button>
+        </div>
+      </div>`;
+    this.screensEl.querySelector('#btn-inv-back').addEventListener('click', () => { g.audio.play('ui_click'); this.renderLobby(); });
+    this.screensEl.querySelectorAll('[data-inv]').forEach(el =>
+      el.addEventListener('click', () => { g.audio.play('ui_click'); this.renderInventory(el.dataset.inv); }));
+    const craftBtn = this.screensEl.querySelector('#btn-craft');
+    if (craftBtn && !craftBtn.classList.contains('disabled')) {
+      craftBtn.addEventListener('click', () => {
+        const res = g.craftWeapon(selId);
+        if (!res.ok) { g.audio.play('ui_error', { vol: 0.5 }); this.toast('CANNOT CRAFT'); return; }
+        this.toast('CRAFTED: ' + res.weapon.name + '!');
+        g.audio.play('milestone', { vol: 0.8 });
+        this.renderInventory(selId);
+      });
+    }
+  }
+
   renderCookex() {
     const s = store.load();
     const g = this.game;
@@ -1046,6 +1213,18 @@ export class UI {
     this.clearScreens();
     this.setScreen('overlay');
     const unlockMsgs = stats.unlocks.map(u => `<div class="unlock-line">${icon('star', 20)} ${u}</div>`).join('');
+    // recipes gained from the boss (grouped: 2x CHERRY JAM RECIPE, 1x ...)
+    let recipeMsg = '';
+    if (stats.recipes && stats.recipes.length) {
+      const counts = {};
+      for (const id of stats.recipes) {
+        const r = RECIPES[id];
+        if (!r) continue;
+        counts[r.name] = (counts[r.name] || 0) + 1;
+      }
+      const txt = Object.entries(counts).map(([name, n]) => (n > 1 ? n + 'x ' : '') + name).join(', ');
+      recipeMsg = `<div class="unlock-box recipe-loot"><div class="unlock-line">${icon('recipe', 20)} RECIPES FOUND: <b>${txt}</b></div><div class="unlock-sub">Open the INVENTORY to craft them into weapons!</div></div>`;
+    }
     this.screensEl.innerHTML = `
       <div class="modal">
         <div class="modal-title" style="--c:#FFD93D">CHAPTER CLEARED!</div>
@@ -1056,6 +1235,7 @@ export class UI {
           <div class="end-stat">${icon('star', 22)}<b>LV ${stats.level}</b></div>
         </div>
         ${unlockMsgs ? `<div class="unlock-box">${unlockMsgs}</div>` : ''}
+        ${recipeMsg}
         <div class="lobby-actions">
           ${stats.hasNext ? `<button class="btn btn-yellow" id="btn-next">NEXT CHAPTER »</button>` : ''}
           <button class="btn btn-cyan" id="btn-lobby2">LOBBY</button>

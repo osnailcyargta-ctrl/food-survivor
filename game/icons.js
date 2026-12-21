@@ -67,6 +67,43 @@ const ICONS = {
     <circle cx="18" cy="32" r="4.6" fill="#9BE24B" ${S2}/>
     <path d="M60.5 27 q3 -2 4.5 .5 q-2 3 -4.5 1 Z" fill="#2A2140"/>
     <path d="M60.5 34 q3 -2 4.5 .5 q-2 3 -4.5 1 Z" fill="#2A2140"/>` },
+  // PIZZA CUTTER — a rolling pizza-saw: crusty wheel rim, cheese face, pepperoni studs, greasy handle
+  pizzaCutter: { vb: '0 0 64 64', body: `
+    <defs><radialGradient id="pcW" cx=".38" cy=".32" r=".9">
+      <stop offset="0" stop-color="#FFE9A3"/><stop offset=".6" stop-color="#FFC93C"/><stop offset="1" stop-color="#E8A33C"/>
+    </radialGradient></defs>
+    <g transform="rotate(18 32 32)">
+      <circle cx="27" cy="38" r="16.5" fill="#E8A85C" ${S}/>
+      <circle cx="27" cy="38" r="12.5" fill="url(#pcW)" ${S2}/>
+      <circle cx="22.5" cy="33.5" r="2.6" fill="#F43F5E" ${S2}/>
+      <circle cx="31.5" cy="36" r="2.2" fill="#F43F5E" ${S2}/>
+      <circle cx="24.5" cy="43.5" r="2.3" fill="#F43F5E" ${S2}/>
+      <path d="M14.5 38 Q27 44.5 39.5 38 M27 21.5 V25.5" stroke="#C22744" stroke-width="1.8" fill="none"/>
+      <circle cx="27" cy="38" r="2.6" fill="${C.steel}" ${S2}/>
+      <path d="M12.5 34.5 Q11 30 15 28 M41.5 34.5 Q43 30 39 28" fill="none" stroke="#C98A4B" stroke-width="2"/>
+      <rect x="24.4" y="6.5" width="5.2" height="15" rx="2.6" fill="${C.steel}" ${S2}/>
+      <rect x="22.6" y="0.8" width="8.8" height="9" rx="3.4" fill="#8A5A2B" ${S}/>
+      <path d="M25 3.6 H29" stroke="#5E3D1B" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <path d="M52 18 L55.5 15 M54 24 L58 23 M14 12 L16.5 9.5" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M50 47 L53.5 45.5" stroke="#FF9D3C" stroke-width="2.6" stroke-linecap="round"/>` },
+  // CLUBPOP — a giant swirl lollipop used as a CLUB: candy head, wrapped grip, tiny sparkles
+  clubpop: { vb: '0 0 64 64', body: `
+    <defs><radialGradient id="cpS" cx=".38" cy=".3" r=".95">
+      <stop offset="0" stop-color="#FFB9CC"/><stop offset=".55" stop-color="#FF5E8A"/><stop offset="1" stop-color="#E04873"/>
+    </radialGradient></defs>
+    <g transform="rotate(24 32 32)">
+      <circle cx="26" cy="26" r="17.5" fill="url(#cpS)" ${S}/>
+      <path d="M26 26 m0 -13 a13 13 0 1 1 -9.2 3.8 a10 10 0 1 0 6.8 -3 a7 7 0 1 1 -4.6 1.6" fill="none" stroke="#FFF7E8" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="26" cy="26" r="3" fill="#FFF7E8" ${S2}/>
+      <path d="M15 12.5 Q17 10.5 19.5 9.5" stroke="#FFD7E3" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <rect x="23.4" y="42" width="5.2" height="12" rx="2.4" fill="${C.steel}" ${S2}/>
+      <rect x="21.6" y="52.5" width="8.8" height="9.5" rx="3.6" fill="#8A5A2B" ${S}/>
+      <path d="M23.8 55.5 H28.2 M24.4 58.6 H27.6" stroke="#FFF7E8" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M21 63 Q24 65.5 27.5 63.4" fill="none" stroke="#B9B3CC" stroke-width="2"/>
+    </g>
+    <path d="M50 16 L53 13.5 M53.5 22 L57 21" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M51 44 L54.5 42.5 M12 18 L14.5 15.5" stroke="#FF5E8A" stroke-width="2.6" stroke-linecap="round"/>` },
   // BANANA LAUNCHER — THE banana: whole banana body, peel SPLIT OPEN at the muzzle (3 flaps) showing the charge core
   banana: { vb: '0 0 64 64', body: `
     <defs><radialGradient id="bnGlow" cx=".5" cy=".5" r=".5">
@@ -386,55 +423,56 @@ const ICONS = {
     <path d="M27 42 Q31 44.5 35 42" fill="none" stroke="#C9A0F5" stroke-width="2.2" stroke-linecap="round"/>
     <ellipse cx="20" cy="45" rx="1.6" ry="2.4" fill="#5CB643" stroke="none" transform="rotate(-35 20 45)"/>
     <ellipse cx="44.5" cy="47" rx="1.6" ry="2.4" fill="#5CB643" stroke="none" transform="rotate(30 44.5 47)"/>` },
-  // MELONMAGEDDON — triple-barrel watermelon doomsayer: 3 gatling barrels + juicy glowing core
+  // MELON GATLING — the minigun upgraded: TRIPLE barrel cluster, watermelon drum mag, seed-ammo belt
   melonEvo: { vb: '0 0 64 64', body: `
-    <defs><radialGradient id="meG" cx=".35" cy=".3" r="1">
+    <defs><radialGradient id="mgG" cx=".35" cy=".3" r="1">
       <stop offset="0" stop-color="#8FE05C"/><stop offset=".55" stop-color="#5CB643"/><stop offset="1" stop-color="#3C8F2F"/>
     </radialGradient>
-    <radialGradient id="meCore" cx=".5" cy=".5" r=".5">
+    <radialGradient id="mgCore" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#FFD0E0"/><stop offset=".5" stop-color="#FF7BA9"/><stop offset="1" stop-color="rgba(255,123,169,0)"/>
     </radialGradient></defs>
-    <circle cx="47" cy="30" r="9" fill="url(#meCore)"/>
-    <path d="M29 19 Q34 9 43 18" fill="none" ${S}/>
-    <rect x="30" y="44" width="7.5" height="14" rx="3" fill="#2A2140" ${S}/>
-    <rect x="40" y="20.5" width="18" height="4.4" rx="2.2" fill="#4A4A4A" ${S2}/>
-    <rect x="40" y="27.4" width="20" height="4.4" rx="2.2" fill="#5A5A5A" ${S2}/>
-    <rect x="40" y="34.3" width="18" height="4.4" rx="2.2" fill="#4A4A4A" ${S2}/>
-    <circle cx="43.5" cy="22.7" r="1.1" fill="#2A2140"/><circle cx="52" cy="22.7" r="1.1" fill="#2A2140"/>
-    <circle cx="45.5" cy="29.6" r="1.1" fill="#2A2140"/><circle cx="54" cy="29.6" r="1.1" fill="#2A2140"/>
-    <circle cx="43.5" cy="36.5" r="1.1" fill="#2A2140"/><circle cx="52" cy="36.5" r="1.1" fill="#2A2140"/>
-    <rect x="57.5" y="18.5" width="5" height="22" rx="2.4" fill="#2A2140" ${S2}/>
-    <rect x="26.5" y="19.5" width="15.5" height="23" rx="5" fill="#3FA33C" ${S}/>
-    <circle cx="17" cy="31" r="14.5" fill="url(#meG)" ${S}/>
-    <path d="M9.5 21.5 Q6.5 31 9.5 40.5 M17 16.5 Q14 31 17 45.5 M24.5 21.5 Q27.5 31 24.5 40.5" fill="none" stroke="#2A7A24" stroke-width="3"/>
-    <circle cx="17" cy="31" r="5.4" fill="#FF7BA9" ${S2}/>
-    <circle cx="17" cy="31" r="2.4" fill="#4A2340" stroke="none"/>
-    <path d="M10 25.5 L24 25.5 M10 36.5 L24 36.5" stroke="#2A7A24" stroke-width="2" opacity=".7"/>
-    <path d="M60 8 L62.5 5.5 M61 13 L64.5 12.5 M36 6 L38 3.5" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>` },
-  // BANANARCHY — golden banana CANNON lying on its stock, crown on top, split muzzle + doom core
+    <circle cx="56" cy="26" r="8" fill="url(#mgCore)"/>
+    <path d="M38 22 V34 M43 20 V36 M48 22 V34" stroke="#3D4358" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M38 22 V34 M43 20 V36 M48 22 V34" stroke="#6B7390" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="33" y="17" width="4.6" height="22" rx="2.2" fill="#4A4468" ${S2}/>
+    <path d="M12 40 Q26 46 40 40 L40 34 Q26 39 12 34 Z" fill="#4A4468" ${S}/>
+    <circle cx="20" cy="37" r="11" fill="url(#mgG)" ${S}/>
+    <path d="M14 29.5 Q11.5 37 14 44.5 M20 26 Q17.5 37 20 48 M26 29.5 Q28.5 37 26 44.5" fill="none" stroke="#2A7A24" stroke-width="2.6"/>
+    <circle cx="20" cy="37" r="4.2" fill="#FF7BA9" ${S2}/>
+    <circle cx="20" cy="37" r="1.8" fill="#4A2340" stroke="none"/>
+    <path d="M14.8 44 Q22 47.5 30 45.5" stroke="#2A2140" stroke-width="1.8" fill="none" opacity=".5"/>
+    <path d="M31 34.5 L38 30.5" stroke="#2A2140" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="7" y="43.5" width="12.5" height="9" rx="3.4" fill="#3FA33C" ${S}/>
+    <path d="M8 47.5 H18" stroke="#2A7A24" stroke-width="2"/>
+    <path d="M31 51 L27 57 M34 52 L33 59" stroke="#2A2140" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M56 12 L58.5 9.5 M57 17 L61 16.5 M44 9 L46.5 6.5" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M33 55 Q36 58 39.5 56.5" stroke="#FF7BA9" stroke-width="2.4" stroke-linecap="round" fill="none"/>` },
+  // BANANA BAZOOKA — the launcher upgraded: huge banana TUBE, shoulder stock, scope, peel exhaust flames
   bananaEvo: { vb: '0 0 64 64', body: `
-    <defs><radialGradient id="bnEGlow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#FFF7D6"/><stop offset=".4" stop-color="#FF9D3C"/><stop offset="1" stop-color="rgba(244,63,94,0)"/>
-    </radialGradient>
-    <linearGradient id="bnEB" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFE37A"/><stop offset=".55" stop-color="#FFC93C"/><stop offset="1" stop-color="#D99022"/>
-    </linearGradient></defs>
-    <circle cx="52" cy="30" r="13" fill="url(#bnEGlow)"/>
-    <circle cx="52" cy="30" r="5.6" fill="#FF9D3C" stroke="#C22744" stroke-width="2.2"/>
-    <circle cx="52" cy="30" r="2.2" fill="#FFF7D6" stroke="none"/>
-    <path d="M50 24.5 L52.5 20 L55.5 23 M54.5 21.5 L58 20.5" fill="none" stroke="#C22744" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M59 33 L63 32 M58.5 37.5 L62.5 38.5" stroke="#FF9D3C" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="10" y="38" width="14" height="10" rx="4" fill="#A5713C" ${S}/>
-    <path d="M12 44 Q26 48 44 40 Q50 37.5 51.5 33.5" fill="none" stroke="#C98A1E" stroke-width="3" stroke-linecap="round"/>
-    <path d="M9 35.5 Q26 31 46 37.5 Q52 39.5 51.5 34 Q51 29.5 45 30.5 Q28 33.5 12 31 Q7.5 30.5 8 33 Q8.4 35.2 9 35.5 Z" fill="url(#bnEB)" ${S}/>
-    <path d="M16 33.5 Q30 36.5 44 36 M14 31.5 Q28 33.5 42 34.5" stroke="#EAB52E" stroke-width="1.6" fill="none"/>
-    <path d="M44 37.5 Q48.5 39.5 47.5 33.5" fill="#FFE9A3" ${S2}/>
-    <path d="M47.5 33.5 L45.5 26.5 M50.5 33.8 L53 27.5" stroke="#FFE37A" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-    <path d="M26 27.5 L24 21.5 L29 24.5 L32.5 19 L36 24.5 L41 21.5 L39 27.5" fill="#FFD93D" ${S}/>
-    <circle cx="28.5" cy="23.5" r="1.4" fill="#F43F5E" stroke="${C.ink}" stroke-width="1.1"/>
-    <circle cx="36.5" cy="23.5" r="1.4" fill="#4CD7E8" stroke="${C.ink}" stroke-width="1.1"/>
-    <path d="M4 20 L7 18 M4.5 26 L8.5 26 M58 14 L61 12" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M56 43 L59 41.5 M6 40 L3 38" stroke="#FF9D3C" stroke-width="2.4" stroke-linecap="round"/>` },
+    <defs><linearGradient id="bbT" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D99022"/><stop offset=".5" stop-color="#FFC93C"/><stop offset="1" stop-color="#FFE37A"/>
+    </linearGradient>
+    <radialGradient id="bbGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF7D6"/><stop offset=".45" stop-color="#FF9D3C"/><stop offset="1" stop-color="rgba(244,63,94,0)"/>
+    </radialGradient></defs>
+    <circle cx="54" cy="22" r="9.5" fill="url(#bbGlow)"/>
+    <g transform="rotate(-30 32 34)">
+      <rect x="6" y="28.5" width="46" height="13" rx="6.5" fill="url(#bbT)" ${S}/>
+      <path d="M12 32 H46 M12 37.5 H44" stroke="#EAB52E" stroke-width="1.7"/>
+      <rect x="49" y="26" width="7.5" height="18" rx="3.4" fill="#4A4468" ${S}/>
+      <circle cx="52.7" cy="35" r="4.6" fill="#2A2140"/>
+      <circle cx="52.7" cy="35" r="2.4" fill="#FF9D3C"/>
+      <rect x="22" y="18.5" width="9" height="7" rx="3" fill="#4A4468" ${S}/>
+      <circle cx="26.5" cy="18.5" r="3.4" fill="#6B7390" ${S2}/>
+      <circle cx="26.5" cy="18.5" r="1.4" fill="#2A2140"/>
+      <rect x="24" y="41.5" width="7" height="9" rx="2.8" fill="#8A5A2B" ${S2}/>
+      <rect x="3" y="27" width="8" height="16" rx="3.6" fill="#A5713C" ${S}/>
+      <path d="M8.6 27 Q13.5 22 12.5 27.5 Q11.5 31 6.5 30.5" fill="#FFE37A" ${S2}/>
+      <path d="M53.5 30.5 Q57 33.5 53.5 36.5" stroke="#FFE37A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="M56 36 L60 35.5 M57.5 40 L61 41 M54 44 Q57 47 53.5 49" stroke="#FF9D3C" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M10 12 L12.5 9.5 M14 17 L17.5 16.5" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M44 8 L46.5 5.5" stroke="#FF9D3C" stroke-width="2.6" stroke-linecap="round"/>` },
   // ICE CREAM DAGGER — an icy dagger: frost blade, caramel guard, waffle-cone grip, scoop pommel
   frostyEvo: { vb: '0 0 64 64', body: `
     <defs><linearGradient id="icB" x1="0" y1="0" x2="0" y2="1">
@@ -480,31 +518,36 @@ const ICONS = {
     <path d="M41 9 L44.5 4.5 L48.5 8.5 Z" fill="#9AA0B4" ${S}/>
     <path d="M56 6 L59 8.5 M60.5 13 L63.5 12.5 M35.5 5 L38 2.5" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M58 28 L61.5 26.5" stroke="#FF9D3C" stroke-width="2.6" stroke-linecap="round"/>` },
-  // GRATE REAPER — the cheese crossbow turned grim: hooded limbs, cheese-skull stock, glowing bolt
+  // CHEESE BALLISTA — the crossbow upgraded: massive cheese-wedge bow arms, windlass winch, giant loaded bolt
   cheeseEvo: { vb: '0 0 64 64', body: `
-    <defs><radialGradient id="grG" cx=".5" cy=".5" r=".5">
+    <defs><linearGradient id="cbA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE37A"/><stop offset=".55" stop-color="#FFC93C"/><stop offset="1" stop-color="#E8A33C"/>
+    </linearGradient>
+    <radialGradient id="cbG" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="rgba(255,220,120,.8)"/><stop offset="1" stop-color="rgba(255,180,60,0)"/>
     </radialGradient></defs>
-    <circle cx="46" cy="24" r="9" fill="url(#grG)"/>
-    <path d="M32 16 Q14 12 9 27" fill="none" stroke="${C.ink}" stroke-width="7.4"/>
-    <path d="M32 16 Q14 12 9 27" fill="none" stroke="#7B3FC4" stroke-width="4"/>
-    <path d="M32 16 Q50 12 55 27" fill="none" stroke="${C.ink}" stroke-width="7.4"/>
-    <path d="M32 16 Q50 12 55 27" fill="none" stroke="#7B3FC4" stroke-width="4"/>
-    <path d="M9 27 L32 23 L55 27" fill="none" stroke="#C9A0F5" stroke-width="2.2"/>
-    <path d="M30.4 8 L32 3.4 L33.6 8 Z" fill="#4A4468" ${S2}/>
-    <rect x="29.8" y="7" width="4.4" height="15" rx="1.8" fill="#FFE37A" ${S2}/>
-    <path d="M28.5 22 H35.5 L34.5 34 H29.5 Z" fill="#8A5A2B" ${S}/>
-    <path d="M30.2 26.5 H33.8 M30.2 30 H33.8" stroke="#5E3D1B" stroke-width="1.8"/>
-    <path d="M26.5 20 Q32 12.5 37.5 20 Q35.5 22 32 22 Q28.5 22 26.5 20 Z" fill="#3D2F5A" ${S2}/>
-    <path d="M37 33 H42.5 V39 Q39.5 41.5 37 39 Z" fill="#FFC93C" ${S2}/>
-    <circle cx="38.6" cy="35.4" r="1.5" fill="#2A2140"/><circle cx="41" cy="35.4" r="1.5" fill="#2A2140"/>
-    <path d="M38.8 37.4 H40.9" stroke="#2A2140" stroke-width="1.6"/>
-    <path d="M40 41.5 Q42 44 39.5 45.5" fill="none" stroke="#4A4468" stroke-width="3"/>
-    <path d="M20 46 L45.5 51.5 L45.5 59 L20 59 Z" fill="#6B4FA8" ${S}/>
-    <path d="M26 52.5 L39.5 55" stroke="#C9A0F5" stroke-width="1.8"/>
-    <circle cx="28" cy="55.5" r="2.2" fill="#E8952F" stroke="${C.ink}" stroke-width="1.6"/>
-    <circle cx="37" cy="56.8" r="1.8" fill="#E8952F" stroke="${C.ink}" stroke-width="1.6"/>
-    <path d="M57 8 L59.8 5.2 M56.5 13 L60.5 12.5" stroke="#FFE37A" stroke-width="2.4" stroke-linecap="round"/>` },
+    <circle cx="48" cy="20" r="9" fill="url(#cbG)"/>
+    <path d="M26 22 Q10 20 7 33" fill="none" stroke="${C.ink}" stroke-width="8"/>
+    <path d="M26 22 Q10 20 7 33" fill="none" stroke="#E8A33C" stroke-width="4.6"/>
+    <path d="M26 22 Q42 20 45 33" fill="none" stroke="${C.ink}" stroke-width="8"/>
+    <path d="M26 22 Q42 20 45 33" fill="none" stroke="#E8A33C" stroke-width="4.6"/>
+    <circle cx="12" cy="28" r="2.4" fill="#FFF3C4" stroke="${C.ink}" stroke-width="1.4"/>
+    <circle cx="18" cy="24" r="2" fill="#FFF3C4" stroke="${C.ink}" stroke-width="1.4"/>
+    <circle cx="40" cy="24" r="2.2" fill="#FFF3C4" stroke="${C.ink}" stroke-width="1.4"/>
+    <path d="M7 33 L26 30 L45 33" fill="none" stroke="#FFF7E8" stroke-width="2.2"/>
+    <path d="M24.5 8 L32 5 L30.5 12.5 Z" fill="#4A4468" ${S2}/>
+    <path d="M28 6.5 L31 10" stroke="#FFE37A" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M26 14 L26 30" stroke="#FFE37A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M22 30 L30 30 L28.4 40 L23.6 40 Z" fill="url(#cbA)" ${S2}/>
+    <path d="M23.9 32.4 H28.1 M23.4 35.4 H28.6" stroke="#C98A1E" stroke-width="1.5"/>
+    <rect x="10" y="38" width="34" height="7.5" rx="3.4" fill="#8A5A2B" ${S}/>
+    <path d="M15 41.8 H39" stroke="#5E3D1B" stroke-width="1.7"/>
+    <circle cx="18" cy="52" r="5.5" fill="#6B4FA8" ${S}/><circle cx="18" cy="52" r="1.8" fill="#2A2140"/>
+    <circle cx="36" cy="52" r="5.5" fill="#6B4FA8" ${S}/><circle cx="36" cy="52" r="1.8" fill="#2A2140"/>
+    <rect x="30" y="38" width="9" height="9" rx="2.4" fill="#4A4468" ${S2}/>
+    <path d="M31.8 40.5 L37.2 44.5 M31.8 44.5 L37.2 40.5" stroke="#FFE37A" stroke-width="1.6"/>
+    <path d="M56 8 L58.8 5.2 M54.5 13 L58.5 12.5" stroke="#FFE37A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M52 40 Q56 43 52.5 45.5" fill="none" stroke="#4A4468" stroke-width="3" stroke-linecap="round"/>` },
   // DRAGON'S HELLFIRE — flamethrower with a dragon-head nozzle and scale-plated hellfire tank
   chiliEvo: { vb: '0 0 64 64', body: `
     <defs><radialGradient id="dhG" cx=".5" cy=".5" r=".5">
@@ -737,6 +780,30 @@ const ICONS = {
     <path d="M19 10 V7 M29 10 V7" stroke="${C.ink}" stroke-width="2.4" stroke-linecap="round"/>
     <rect x="15" y="26" width="18" height="8" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>
     <path d="M20 30 H28" stroke="${C.cream}" stroke-width="2.6" stroke-linecap="round"/>`,
+  // UI: INVENTORY — a chef backpack with a wooden spoon sticking out
+  bag: `<path d="M13 18 Q13 10 24 10 Q35 10 35 18 L37 36 Q37 41 32 41 L16 41 Q11 41 11 36 Z" fill="#A5713C" ${S}/>
+    <path d="M17 18 Q17 13 24 13 Q31 13 31 18" fill="none" stroke="#5E3D1B" stroke-width="2.6"/>
+    <path d="M10 24 Q4 26 6 32 Q7.5 36 11 34" fill="none" ${S}/>
+    <path d="M38 24 Q44 26 42 32 Q40.5 36 37 34" fill="none" ${S}/>
+    <rect x="18" y="26" width="12" height="10" rx="3" fill="#8A5A2B" ${S2}/>
+    <circle cx="24" cy="31" r="2.2" fill="#FFD93D" ${S2}/>
+    <path d="M40 8 L36 16 M36 8 L40 16" stroke="#FFD93D" stroke-width="2.4" stroke-linecap="round"/>`,
+  // UI: DAILY MENU — a cafe menu board with a cloche dish
+  dailyBoard: `<rect x="6" y="8" width="36" height="30" rx="4" fill="#3D2F5A" ${S}/>
+    <rect x="9.5" y="11.5" width="29" height="23" rx="2.6" fill="#4A3B6E" stroke="#2A2140" stroke-width="2"/>
+    <path d="M17 31 Q24 22 31 31 Z" fill="#FFF7E8" ${S2}/>
+    <circle cx="24" cy="20" r="1.8" fill="#FFD93D"/>
+    <path d="M24 24 V22" stroke="#FFF7E8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14 15.5 L20 15.5 M28 15.5 L34 15.5" stroke="#FFD93D" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 40 L14 45 M28 40 L34 45" stroke="#8A5A2B" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M40 12 L43 9.5 M41 17 L44.5 16.5" stroke="#FFD93D" stroke-width="2.4" stroke-linecap="round"/>`,
+  // ITEM: RECIPE CARD — a stained recipe note with a folded corner and red ribbon
+  recipe: `<path d="M11 6 H29 L38 15 V42 Q38 44 36 44 H13 Q11 44 11 42 Z" fill="#FFF7E8" ${S}/>
+    <path d="M29 6 V15 H38" fill="#E8DFCC" ${S2}/>
+    <path d="M15 21 H27 M15 26 H34 M15 31 H30" stroke="#9C93B8" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="18" cy="37" r="3.4" fill="#FFD93D" ${S2}/>
+    <path d="M30 40 L34 44" stroke="#F43F5E" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M8 12 Q11 14 8 17" fill="none" stroke="#9BE24B" stroke-width="2.4" stroke-linecap="round"/>`,
   // UI: WARN — warning triangle (replaces emoji)
   warn: `<path d="M24 5 L45 41 H3 Z" fill="#FFD93D" ${S}/>
     <rect x="22" y="16" width="4.4" height="12" rx="2.2" fill="${C.ink}"/>

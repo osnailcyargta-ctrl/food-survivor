@@ -1997,3 +1997,190 @@ canvas { touch-action: none; }
 }
 .set-toggle:active { transform: scale(0.94); }
 .set-toggle.on { background: #9BE24B; color: #2A2140; text-shadow: none; filter: drop-shadow(0 0 10px rgba(155,226,75,0.45)); }
+
+/* ================= XP BAR (under the top HUD) ================= */
+.xpbar {
+  position: absolute; top: 66px; left: 14px; right: 14px;
+  height: 13px;
+  background: rgba(23,16,46,0.85);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,0.35);
+}
+.xpbar-fill {
+  position: absolute; inset: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #4cd7e8, #9be24b);
+  transition: width 0.18s;
+}
+.xpbar-lv {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 10px; color: rgba(255,247,232,0.92);
+  text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+/* ================= lobby button notification dot ================= */
+.btn-dot {
+  position: absolute; top: -6px; right: -6px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #9BE24B;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 10px rgba(155,226,75,0.8);
+  animation: dotPulse 1.4s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+/* ================= weapon card MAX LV ================= */
+.lw-max {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 13px; text-align: center;
+  color: var(--ink); opacity: 0.65;
+  padding: 4px 0 2px;
+}
+
+/* ================= DAILY MENU ================= */
+.daily-list {
+  display: flex; flex-direction: column; gap: 12px;
+  width: min(760px, 92vw);
+}
+.daily-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cream);
+  border: 3px solid var(--ink); border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+}
+.daily-row.claimed { opacity: 0.55; filter: saturate(0.6); }
+.daily-ic { display: flex; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2)); }
+.daily-mid { flex: 1; min-width: 0; }
+.daily-name {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 19px; color: var(--ink);
+}
+.daily-desc { font-size: 13px; color: #6B6390; font-weight: 700; margin-top: 1px; }
+.daily-track {
+  height: 12px; margin-top: 7px;
+  background: #d9d2ec;
+  border: 2.5px solid var(--ink); border-radius: 8px;
+  overflow: hidden;
+}
+.daily-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4cd7e8, #9be24b);
+  border-radius: 5px;
+  transition: width 0.3s;
+}
+.daily-side { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.daily-progtxt {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 13px; color: var(--ink); opacity: 0.75; white-space: nowrap;
+}
+.daily-alldone {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 20px; color: var(--green);
+  text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ================= INVENTORY (recipe crafting) ================= */
+.inv-layout {
+  display: flex; gap: 18px; align-items: stretch;
+  width: min(1020px, 94vw);
+  flex-wrap: wrap;
+}
+.inv-grid {
+  flex: 1.35; min-width: 340px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+.inv-slot {
+  position: relative;
+  aspect-ratio: 1;
+  background: #efe8da;
+  border: 3px solid var(--ink); border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.22);
+  transition: transform 0.08s ease;
+  overflow: hidden;
+}
+.inv-slot:hover { transform: translateY(-3px); }
+.inv-slot.empty {
+  background: rgba(23,16,46,0.14);
+  border-style: dashed; border-color: rgba(42,33,64,0.4);
+  box-shadow: none; cursor: default;
+}
+.inv-slot.empty:hover { transform: none; }
+.inv-slot.sel { outline: 4px solid var(--yellow); outline-offset: -2px; }
+.inv-slot.craftable { background: #fff3c4; box-shadow: 0 4px 0 rgba(0,0,0,0.22), 0 0 14px rgba(255,201,60,0.55); }
+.inv-cnt {
+  position: absolute; top: 3px; right: 6px;
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 15px; color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255,255,255,0.5);
+}
+.inv-badge { position: absolute; top: 3px; left: 4px; display: flex; opacity: 0.9; }
+.inv-owned {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 11px; color: var(--cream);
+  background: var(--purple);
+  border: 2px solid var(--ink); border-radius: 8px;
+  padding: 1px 7px;
+}
+.inv-detail {
+  flex: 1; min-width: 300px;
+  background: var(--cream);
+  border: 3px solid var(--ink); border-radius: 16px;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+}
+.inv-detail.empty-hint {
+  align-items: center; justify-content: center; text-align: center;
+  color: #6B6390; font-weight: 700; font-size: 14px;
+  gap: 10px;
+}
+.inv-detail-top { display: flex; gap: 14px; align-items: flex-start; }
+.inv-detail-ic { display: flex; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.2)); }
+.inv-detail-info { flex: 1; min-width: 0; }
+.inv-detail-name {
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 20px; color: var(--ink);
+}
+.inv-detail-weapon { font-size: 13px; font-weight: 800; color: #6B6390; margin-top: 2px; }
+.inv-detail-desc { font-size: 13px; color: var(--ink); opacity: 0.8; margin-top: 6px; line-height: 1.45; }
+.inv-pips {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(23,16,46,0.08);
+  border-radius: 10px; padding: 9px 12px;
+}
+.pip {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2.5px solid var(--ink);
+  background: #d9d2ec;
+}
+.pip.full { background: var(--yellow); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5); }
+.pip-txt {
+  margin-left: auto;
+  font-family: var(--font-display), 'Luckiest Guy', sans-serif;
+  font-size: 16px; color: var(--ink);
+}
+.recipe-loot .unlock-sub {
+  font-size: 13px; font-weight: 700; color: #6B6390;
+  margin-top: 4px;
+}
+@media (max-width: 720px) {
+  .inv-layout { flex-direction: column; }
+  .inv-grid { min-width: 0; width: 100%; }
+  .xpbar { top: 60px; }
+}

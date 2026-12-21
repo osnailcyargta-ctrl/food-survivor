@@ -708,6 +708,8 @@ export class WeaponInst {
     this.shieldT = 0;
     this.flameLoop = null;
     this.held = false;
+    this.spinAng = 0;       // clubpop whirl angle
+    this.spinActive = false;
   }
 
   stats() {
@@ -784,6 +786,15 @@ export class WeaponInst {
       g.audio.stopLoop(this.flameLoop);
       this.flameLoop = null;
     }
+    // CLUBPOP: while held, keep whirling the club around the player
+    if (this.def.id === 'clubpop') {
+      if (this.held && this.spinActive) {
+        this.spinAng += 8.5 * dt;
+        p.aim = this.spinAng;
+      } else if (!this.held) {
+        this.spinActive = false;
+      }
+    }
   }
 
   // called by Game.tryFire while the fire button is held
@@ -796,6 +807,8 @@ export class WeaponInst {
       case 'popcorn': this.firePopcorn(s); break;
       case 'cheese': this.fireCheese(s); break;
       case 'chili': this.fireChili(s); break;
+      case 'pizzaCutter': this.firePizza(s); break;
+      case 'clubpop': this.fireClubpop(s); break;
       case 'drone': this.timer = 0.3; break; // companion handles itself
       case 'shield': this.fireShield(s); break;
       case 'boomerang': this.fireBoomerang(s); break;
@@ -977,7 +990,7 @@ export class WeaponInst {
         type: 'seed', x: p.pos.x + Math.sin(a) * 0.5, y: 0.55, z: p.pos.z + Math.cos(a) * 0.5,
         vx: Math.sin(a) * s.projSpeed, vz: Math.cos(a) * s.projSpeed,
         dmg: giant ? s.dmg * 4 : s.dmg, life: s.range / s.projSpeed, radius: giant ? 0.5 : 0.22,
-        pierce: giant ? 99 : 0,
+        pierce: giant ? 99 : 2,   // seeds rip through small packs — the crowd-shredder identity
         trailColor: giant ? '#ff7ba9' : (shots > 1 ? '#5cb643' : null),
         onHit: (e) => {
           // juicy seed impact splash
@@ -1055,14 +1068,23 @@ export class WeaponInst {
     const pt = this.aimPoint(s.range);
     const dx = pt.x - p.pos.x, dz = pt.z - p.pos.z;
     const d = Math.hypot(dx, dz) || 1;
+    // FIX: the banana must LAND on the aim point (like the cherry nade).
+    // speed and flight time are derived from the distance; vy/gravity are solved
+    // so the shell touches the ground exactly at the target.
+    const flyT = Math.max(0.4, Math.min(1.35, d / (10 + 3.5 * cp)));
+    const speed = d / flyT;
+    const grav = 9.5;
+    const vy = Math.max(-2, (grav * flyT * flyT) / 2 - 0.65 / flyT);
     g.projectiles.push(new Projectile(g, {
       type: 'banana', x: p.pos.x, y: 0.9, z: p.pos.z,
-      vx: (dx / d) * (10 + 3.5 * cp), vz: (dz / d) * (10 + 3.5 * cp), vy: 2 + cp * 1.6, gravity: 0.5,
-      dmg, life: 2.5, radius: 0.45 + 0.22 * cp, trailColor: full ? '#ffd93d' : '#ff9d3c',
+      vx: (dx / d) * speed, vz: (dz / d) * speed, vy, gravity: grav,
+      dmg, life: flyT + 0.3, radius: 0.45 + 0.22 * cp, trailColor: full ? '#ffd93d' : '#ff9d3c',
       chargeK: cp,
       onDeath: (x, z) => {
         g.explode(x, z, aoe * (nuke ? 1.2 : 1), dmg * (nuke ? 1.15 : 1), { color: full ? '#ffd93d' : '#ff9d3c', sfx: full ? 'w_boom_big' : null, big: full, shake: 0.25 + 0.45 * cp, mini: !full });
         g.rings.spawn(x, z, '#ff9d3c', aoe * 1.3, 0.5);
+        // honor the data cooldown once the shell is away (full release only)
+        this.timer = Math.max(this.timer, s.cd);
         // PEEL SHRED VFX + PEEL MINEFIELD traps
         tempFX(g, PeelShredFX(x, z));
         // EVOLVED — MONKEY NUKE: banana rainstorm around the blast (full charges only)
@@ -1336,6 +1358,72 @@ export class WeaponInst {
       const tip = s.range * 0.85;
       g.ps.spawn({ x: p.pos.x + Math.sin(ang) * tip + (Math.random() - 0.5) * 0.6, y: 0.7 + Math.random() * 0.4, z: p.pos.z + Math.cos(ang) * tip + (Math.random() - 0.5) * 0.6, color: 'rgba(84,76,102,0.32)', speed: 0.3, up: 1.4, life: 0.55, size: 0.4, gravity: -0.5, core: false, blend: 'over' });
     }
+  }
+
+  // PIZZA CUTTER: twin rolling pizza-saws that ricochet off the arena walls, grating everyone they pass
+  firePizza(s) {
+    const g = this.game, p = this.game.player;
+    this.timer = s.cd;
+    this.count++;
+    const ang = p.aim;
+    const discs = [];
+    for (let i = 0; i < 2; i++) {
+      const a = ang + (i === 0 ? -0.12 : 0.12);
+      g.projectiles.push(new Projectile(g, {
+        type: 'pizza',
+        x: p.pos.x + Math.sin(a) * 0.6, y: 0.5, z: p.pos.z + Math.cos(a) * 0.6,
+        vx: Math.sin(a) * s.projSpeed, vz: Math.cos(a) * s.projSpeed,
+        dmg: s.dmg, life: 3.4, radius: 0.68, bounces: s.bounces, spin: 12,
+        rehit: 0.3, trailColor: '#ffd93d',
+        onHit: (e) => {
+          g.ps.burst(e.pos.x, 0.72, e.pos.z, 3, { color: '#ffd93d', speed: 3.2, life: 0.2, size: 0.24, gravity: 2.4 });
+          g.audio.play('w_fries', { vol: 0.4, rate: 1.35, throttle: 110 });
+        },
+      }));
+      discs.push(g.projectiles[g.projectiles.length - 1]);
+    }
+    for (const w of discs) {
+      w.onRicochet = () => {
+        g.rings.spawn(w.pos.x, w.pos.z, '#ffc93c', 1.5, 0.22);
+        g.ps.burst(w.pos.x, 0.6, w.pos.z, 6, { color: '#ffe9a3', speed: 4.5, life: 0.25, size: 0.26, gravity: 3 });
+        g.audio.play('w_pop2', { vol: 0.5, rate: 1.25, throttle: 120 });
+      };
+    }
+    tempFX(g, MuzzleFX(p.pos.x + Math.sin(ang) * 0.6, p.pos.z + Math.cos(ang) * 0.6, ang, '#ffd93d', 0.45));
+    p.recoilT = 0.1;
+    g.audio.play('w_pop1', { vol: 0.6, rate: 1.1 });
+  }
+
+  // CLUBPOP: hold to keep whirling a giant lollipop club around you
+  fireClubpop(s) {
+    const g = this.game, p = this.game.player;
+    this.timer = s.cd;
+    this.count++;
+    if (!this.spinActive) {
+      this.spinActive = true;
+      this.spinAng = p.aim;
+    }
+    this.clubTick(s);
+  }
+
+  clubTick(s) {
+    const g = this.game, p = this.game.player;
+    const ang = this.spinAng;
+    for (const e of g.enemies) {
+      if (!e.alive || e.spawnT > 0) continue;
+      const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < s.range + e.radius) {
+        g.damageEnemy(e, s.dmg, { canCrit: true, kbDir: { x: dx / (d || 1), z: dz / (d || 1) }, kb: 4.5 });
+      }
+    }
+    // sweeping candy arc + candy shards
+    tempFX(g, SlashFX(p.pos.x, p.pos.z, ang, s.range, 1.4, 'rgba(255,123,169,0.9)'));
+    if (Math.random() < 0.6) {
+      g.ps.spawn({ x: p.pos.x + Math.sin(ang) * s.range * 0.8, y: 0.7, z: p.pos.z + Math.cos(ang) * s.range * 0.8, color: '#ff9db8', speed: 1.6, up: 2.2, life: 0.32, size: 0.24, gravity: 3 });
+    }
+    p.swingT = 0.16;
+    g.audio.play('w_fries', { vol: 0.5, rate: 0.72 + Math.random() * 0.2, throttle: 115 });
   }
 
   fireShield(s) {

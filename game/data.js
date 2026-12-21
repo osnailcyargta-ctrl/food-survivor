@@ -22,9 +22,9 @@ export const WEAPONS = [
   },
   {
     id: 'melon', name: 'MELON MINIGUN', type: 'primary', icon: 'melon', color: '#5CB643',
-    desc: 'A machine gun that shoots watermelon seeds. Shreds big crowds.',
+    desc: 'A machine gun that sprays watermelon seeds in a wide fan. Shreds big crowds.',
     unlock: 'chapter:2', tag: 'CH. 2',
-    stats: { dmg: 4.5, cd: 0.13, range: 12, projSpeed: 24, spread: 0.09, kind: 'shoot' },
+    stats: { dmg: 5.5, cd: 0.13, range: 12, projSpeed: 24, spread: 0.18, kind: 'shoot' },
   },
   {
     id: 'banana', name: 'BANANA LAUNCHER', type: 'primary', icon: 'banana', color: '#FFC93C',
@@ -55,6 +55,18 @@ export const WEAPONS = [
     desc: 'Pepper-tank flamethrower. Melts everything up close with fire.',
     unlock: 'gacha', tag: 'GACHA',
     stats: { dmg: 3.2, cd: 0.11, range: 6.8, arc: 0.62, burnDps: 4, burnDur: 3, kind: 'flame' },
+  },
+  {
+    id: 'pizzaCutter', name: 'PIZZA CUTTER', type: 'primary', icon: 'pizzaCutter', color: '#FF9D3C',
+    desc: 'Twin rolling pizza-saws that RICOCHET off the arena walls, grating everything they pass. Aim the rebounds! Only obtainable by crafting its recipe.',
+    unlock: 'recipe', tag: 'RECIPE',
+    stats: { dmg: 14, cd: 1.35, range: 13, projSpeed: 11, bounces: 6, kind: 'ricochet' },
+  },
+  {
+    id: 'clubpop', name: 'CLUBPOP', type: 'primary', icon: 'clubpop', color: '#FF5E8A',
+    desc: 'A giant lollipop club. HOLD to keep spinning it around you, bashing and knocking back everything nearby. Only obtainable by crafting its recipe.',
+    unlock: 'recipe', tag: 'RECIPE',
+    stats: { dmg: 6, cd: 0.22, range: 3.6, kind: 'spin' },
   },
 ];
 export const PRIMARIES = WEAPONS.filter(w => w.type === 'primary');
@@ -110,12 +122,12 @@ export const WEAPON_EVOLUTIONS = {
     dmgMul: 1.35, rangeMul: 1.1, aoeMul: 1.2,
   },
   melon: {
-    fruit: true, name: 'MELONMAGEDDON', icon: 'melonEvo',
+    fruit: true, name: 'MELON GATLING', icon: 'melonEvo',
     skill: { id: 'juiceGeyser', name: 'JUICE GEYSER', desc: '25% of hits burst a juice geyser that damages and knocks back everything nearby. Every 12th shot fires a giant piercing seed.' },
     dmgMul: 1.35, rangeMul: 1.1,
   },
   banana: {
-    fruit: true, name: 'BANANARCHY', icon: 'bananaEvo',
+    fruit: true, name: 'BANANA BAZOOKA', icon: 'bananaEvo',
     skill: { id: 'monkeyNuke', name: 'MONKEY NUKE', desc: 'Every 3rd full-charge blast triggers a banana rainstorm: 6 mini bananas fall around the impact and each one explodes.' },
     dmgMul: 1.4, aoeMul: 1.25,
   },
@@ -130,8 +142,8 @@ export const WEAPON_EVOLUTIONS = {
     dmgMul: 1.35, rangeMul: 1.1, aoeMul: 1.15,
   },
   cheese: {
-    fruit: false, name: 'GRATE REAPER', icon: 'cheeseEvo',
-    skill: { id: 'lactoseStorm', name: 'LACTOSE STORM', desc: 'When a bolt expires it bursts into 5 flying cheese shards that rain sharp dairy over the battlefield.' },
+    fruit: false, name: 'CHEESE BALLISTA', icon: 'cheeseEvo',
+    skill: { id: 'lactoseStorm', name: 'SHARD BARRAGE', desc: 'When a bolt expires it bursts into 5 flying cheese shards that rain sharp dairy over the battlefield.' },
     dmgMul: 1.35, rangeMul: 1.12,
   },
   chili: {
@@ -232,6 +244,43 @@ export const STAT_UPGRADES = [
   { id: 'extendedReach', name: 'EXTENDED REACH', icon: 'rangeScope', desc: 'Weapon range', value: 0.1, fmt: '+10%', rarity: 'common', stat: 'range' },
   { id: 'thickSkin', name: 'THICK SKIN', icon: 'armorPlate', desc: 'Armor', value: 2, fmt: '+2', rarity: 'rare', stat: 'armor' },
   { id: 'greedyAppetite', name: 'GREEDY APPETITE', icon: 'moneyBag', desc: 'Coins from kills', value: 0.15, fmt: '+15%', rarity: 'common', stat: 'moneyGain' },
+];
+
+// ---------------- WEAPON RECIPES (inventory crafting) ----------------
+// Every weapon EXCEPT chapter weapons has its own recipe named after the FOOD it is made of.
+// Bosses from chapter 3+ drop 3 random recipes; 5 copies of one recipe craft the weapon.
+export const RECIPES_NEEDED = 5;      // recipe copies to craft 1 weapon
+export const RECIPES_PER_BOSS = 3;    // random recipes dropped per boss kill (chapter 3+)
+export const RECIPE_MIN_CHAPTER = 3;  // first chapter whose bosses drop recipes
+export const RECIPES = {
+  fries:       { id: 'fries',       name: 'CRISPY FRIES RECIPE',  weapon: 'fries',       icon: 'fries',   color: '#FFD93D' },
+  cherry:      { id: 'cherry',      name: 'CHERRY JAM RECIPE',    weapon: 'cherry',      icon: 'cherry',  color: '#F43F5E' },
+  frosty:      { id: 'frosty',      name: 'ICE CREAM RECIPE',     weapon: 'frosty',      icon: 'frosty',  color: '#4CD7E8' },
+  popcorn:     { id: 'popcorn',     name: 'POPCORN RECIPE',       weapon: 'popcorn',     icon: 'popcorn', color: '#FFF7E8' },
+  cheese:      { id: 'cheese',      name: 'AGED CHEESE RECIPE',   weapon: 'cheese',      icon: 'cheese',  color: '#FFC93C' },
+  chili:       { id: 'chili',       name: 'CHILI SAUCE RECIPE',   weapon: 'chili',       icon: 'chili',   color: '#F43F5E' },
+  drone:       { id: 'drone',       name: 'GARLIC PASTE RECIPE',  weapon: 'drone',       icon: 'drone',   color: '#FFF7E8' },
+  shield:      { id: 'shield',      name: 'SODA SYRUP RECIPE',    weapon: 'shield',      icon: 'shield',  color: '#4CD7E8' },
+  boomerang:   { id: 'boomerang',   name: 'CHEESE WEDGE RECIPE',  weapon: 'boomerang',   icon: 'boomerang', color: '#FF9D3C' },
+  turret:      { id: 'turret',      name: 'MEATBALL RECIPE',      weapon: 'turret',      icon: 'turret',  color: '#C98A4B' },
+  chiliBomb:   { id: 'chiliBomb',   name: 'SPICY SALSA RECIPE',   weapon: 'chiliBomb',   icon: 'chiliBomb', color: '#F43F5E' },
+  pizzaCutter: { id: 'pizzaCutter', name: 'PIZZA RECIPE',         weapon: 'pizzaCutter', icon: 'pizzaCutter', color: '#FF9D3C' },
+  clubpop:     { id: 'clubpop',     name: 'LOLLIPOP RECIPE',      weapon: 'clubpop',     icon: 'clubpop', color: '#FF5E8A' },
+};
+
+// ---------------- DAILY MENU (daily missions + streak) ----------------
+// 3 missions reroll every day. Claim each for gems; claiming ALL 3 extends your
+// streak — every 7th streak day pays a big bonus.
+export const DAILY_BONUS_ALL = 20;       // extra gems for clearing all 3
+export const DAILY_STREAK_STEP = 7;      // streak days per big bonus
+export const DAILY_STREAK_BONUS = 100;   // gems on every 7th day
+export const DAILY_MISSIONS = [
+  { id: 'kill300',  name: 'LEFTOVER SWEEPER',   desc: 'Defeat 300 enemies',        track: 'kills',  target: 300, reward: 15, icon: 'skull' },
+  { id: 'wave12',   name: 'BUSY KITCHEN',       desc: 'Clear 12 waves',            track: 'waves',  target: 12,  reward: 20, icon: 'wave' },
+  { id: 'elite10',  name: 'CROWN COLLECTOR',    desc: 'Defeat 10 elite enemies',   track: 'elites', target: 10,  reward: 20, icon: 'crown' },
+  { id: 'boss1',    name: 'BOSSBUFFET',         desc: 'Defeat 1 boss',             track: 'bosses', target: 1,   reward: 25, icon: 'crown' },
+  { id: 'coins500', name: 'BIG TIPPER',         desc: 'Collect 500 coins',         track: 'coins',  target: 500, reward: 15, icon: 'coin' },
+  { id: 'level8',   name: 'STAR CHEF',          desc: 'Reach LV 8 in one run',     track: 'level',  target: 8,   reward: 15, icon: 'star' },
 ];
 
 // ---------------- CHARACTERS ----------------
@@ -392,6 +441,8 @@ const DEFAULT_SAVE = {
   weaponLevels: {},             // weaponId -> level 1..5
   evolved: [],                  // weaponIds that have evolved/ripened
   bestiary: {},                 // enemyId -> { k: kills, f: discovered }
+  recipes: {},                  // recipeId -> copies owned (inventory crafting)
+  daily: null,                  // { date, mids[], prog{}, claimed[], streak }
   sound: true, music: true,
   touchUI: false,               // on-screen touch controls (joystick + buttons) — toggled in SETTINGS, default off
 };
@@ -409,6 +460,26 @@ export const store = {
 export function weaponUnlocked(w) { return store.load().unlockedWeapons.includes(w.id); }
 export function charUnlocked(c) { return store.load().unlockedChars.includes(c.id); }
 export function chapterUnlocked(ch) { return ch.id <= store.load().chaptersCleared + 1; }
+
+// ---------------- DAILY MENU STATE ----------------
+export function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+// Returns today's daily state, rolling over missions when the date changed.
+// Streak survives a rollover ONLY if all 3 missions were claimed yesterday.
+export function getDaily() {
+  const s = store.load();
+  const today = todayStr();
+  if (!s.daily || s.daily.date !== today) {
+    const keptStreak = (s.daily && s.daily.claimed && s.daily.mids
+      && s.daily.claimed.length >= s.daily.mids.length) ? s.daily.streak : 0;
+    const pool = shuffle(DAILY_MISSIONS).slice(0, 3);
+    s.daily = { date: today, mids: pool.map(m => m.id), prog: {}, claimed: [], streak: keptStreak, allBonus: false };
+    store.save();
+  }
+  return s.daily;
+}
 
 // XP curve (slightly steeper so levels must be earned)
 export function xpNeeded(level) { return Math.floor(7 + level * 4 + level * level * 0.62); }

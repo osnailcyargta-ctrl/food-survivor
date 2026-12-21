@@ -329,6 +329,31 @@ function drawWeaponShape(ctx, id, t, charge) {
       ctx.restore();
       break;
     }
+    case 'pizzaCutter': { // held pizza-saw: greasy wood grip, steel shaft, crusty cheese wheel out front
+      rr(ctx, -0.42, -0.08, 0.14, 0.16, 0.06, '#8a5a2b', 0.06);
+      ctx.globalAlpha = 0.5; fc(ctx, -0.38, -0.03, 0.025, '#5e3d1b', 0, null); fc(ctx, -0.35, 0.03, 0.02, '#5e3d1b', 0, null); ctx.globalAlpha = 1;
+      rr(ctx, -0.3, -0.05, 0.32, 0.1, 0.05, '#6b7390', 0.06);
+      ctx.globalAlpha = 0.45; el(ctx, -0.16, -0.025, 0.1, 0.02, '#aab3cc'); ctx.globalAlpha = 1;
+      const wr = 0.34, wx = 0.2;
+      fc(ctx, wx, 0, wr, '#e8a85c', 0.07);
+      fc(ctx, wx, 0, wr - 0.09, '#ffc93c', 0.05);
+      fc(ctx, wx, 0, 0.06, '#6b7390', 0.05);
+      fc(ctx, wx - 0.1, -0.12, 0.05, '#f43f5e', 0, null);
+      fc(ctx, wx + 0.08, 0.1, 0.045, '#f43f5e', 0, null);
+      fc(ctx, wx + 0.02, -0.02, 0.035, '#c22744', 0, null);
+      ctx.globalAlpha = 0.4; el(ctx, wx - 0.04, -0.18, 0.14, 0.035, '#fff'); ctx.globalAlpha = 1;
+      break;
+    }
+    case 'clubpop': { // held lollipop club: wrapped stick + big swirl candy head
+      rr(ctx, -0.4, -0.05, 0.4, 0.1, 0.05, '#e8dfcc', 0.06);
+      ctx.globalAlpha = 0.5; el(ctx, -0.2, -0.01, 0.09, 0.025, '#b9b3cc'); ctx.globalAlpha = 1;
+      fc(ctx, 0.2, 0, 0.3, '#ff5e8a', 0.08);
+      ctx.beginPath(); ctx.arc(0.2, 0, 0.18, 0.6, 3.6); o(ctx, 0.05); ctx.strokeStyle = '#fff7e8'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0.2, 0, 0.1, 2.4, 5.4); o(ctx, 0.045); ctx.strokeStyle = '#fff7e8'; ctx.stroke();
+      fc(ctx, 0.2, 0, 0.035, '#fff7e8', 0, null);
+      ctx.globalAlpha = 0.45; el(ctx, 0.1, -0.13, 0.12, 0.045, '#ffd7e3'); ctx.globalAlpha = 1;
+      break;
+    }
   }
 }
 
@@ -879,6 +904,19 @@ export function drawProjectile(ctx, pr, time) {
     case 'seed': {
       ctx.rotate(ang);
       el(ctx, 0, 0, 0.16, 0.08, INK, 0.05);
+      break;
+    }
+    case 'pizza': { // rolling pizza-saw disc
+      ctx.rotate(time * 14);
+      const pwr = 0.42;
+      fc(ctx, 0, 0, pwr, '#e8a85c', 0.08);
+      fc(ctx, 0, 0, pwr - 0.1, '#ffc93c', 0.05);
+      fc(ctx, 0, 0, 0.07, '#6b7390', 0.05);
+      fc(ctx, 0.16, 0.1, 0.07, '#f43f5e', 0, null);
+      fc(ctx, -0.17, -0.12, 0.06, '#f43f5e', 0, null);
+      fc(ctx, -0.1, 0.19, 0.05, '#f43f5e', 0, null);
+      fc(ctx, 0.02, -0.02, 0.03, '#c22744', 0, null);
+      ctx.globalAlpha = 0.4; el(ctx, 0.04, -0.2, 0.22, 0.05, '#fff'); ctx.globalAlpha = 1;
       break;
     }
     case 'grenade': case 'cherryMini': {

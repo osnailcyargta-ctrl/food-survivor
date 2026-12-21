@@ -10,7 +10,9 @@ import {
   WEAPONS, PRIMARIES, SECONDARIES, STAT_UPGRADES, WEAPON_UNIQUES, GENERAL_UNIQUES,
   CHARACTERS, CHAPTERS, ENEMIES, BOSSES, SHOP_ITEMS, GACHA_POOL, GACHA_COST, GACHA_DUPE_REFUND,
   WEAPON_EVOLUTIONS, WEAPON_UP_COSTS, EVOLVE_COST, WAVE_MODIFIERS,
-  store, xpNeeded, pickWeighted, shuffle, chapterUnlocked,
+  RECIPES, RECIPES_NEEDED, RECIPES_PER_BOSS, RECIPE_MIN_CHAPTER,
+  DAILY_MISSIONS, DAILY_BONUS_ALL, DAILY_STREAK_STEP, DAILY_STREAK_BONUS,
+  store, xpNeeded, pickWeighted, shuffle, chapterUnlocked, getDaily,
 } from './data.js';
 import { drawPlayer, drawWeaponHeld, drawEnemy, drawProjectile, drawPickup, drawCompanion, drawShield, drawTornado, drawPeel, drawFrostWave } from './sprites.js';
 import { tempFX, FlashFX, SmokeFX, CrackFX, BossPortalFX } from './weapons.js';
@@ -213,6 +215,9 @@ export class Game {
       firstWave: true,
       purchases: 0,            // stat upgrades bought in shops this run -> drives the price curve
       gemsBanked: false,       // gemsEarned already added to the meta save
+      dailyBanked: false,      // daily mission progress already merged into the save
+      recipesGained: [],       // recipe names gained from bosses this run (victory screen)
+      stats: { kills: 0, waves: 0, elites: 0, bosses: 0, coins: 0, level: 1 },  // DAILY MENU trackers
     };
     this.run.weapons[0].attach();
     this.uniques = new Set();
@@ -256,6 +261,7 @@ export class Game {
       }
       this.run.gemsBanked = true;
     }
+    this.bankDaily();
     this.clearEntities();
     this.run = null;
     this.state = 'lobby';
@@ -357,6 +363,10 @@ export class Game {
   killEnemy(e) {
     if (!e.alive) return;
     e.alive = false;
+    if (this.run && this.run.stats) {
+      if (e.elite) this.run.stats.elites++;
+      if (e.isBoss) this.run.stats.bosses++;
+    }
     const poof = e.poofKill || this.director && !this.director.active;
     this.ps.burst(e.pos.x, 0.6, e.pos.z, e.isBoss ? 40 : (e.elite ? 18 : 10), {
       color: poof ? '#a56be8' : '#ff7ba9', speed: e.isBoss ? 6 : 3.5, life: 0.5, size: 0.45,
@@ -371,6 +381,7 @@ export class Game {
     }
     if (poof) return;
     this.run.kills++;
+    if (this.run.stats) this.run.stats.kills++;   // DAILY MENU tracker
     store.load().totalKills = (store.load().totalKills || 0) + 1;
     store.save();
     this.recordCookex(e);
@@ -393,10 +404,92 @@ export class Game {
     if (e.isBoss) {
       this.audio.play('gacha_new', { vol: 1 });
       this.engine.shake(0.8);
+      // RECIPE DROPS: bosses from chapter 3+ (and every endless milestone boss) scatter 3 random recipes
+      if (this.run) this.dropBossRecipes(e);
       // epic boss death: slow-mo chain-explosion cutscene, then victory
       this.cutscene = { type: 'death', t: 0, dur: 2.4, boss: e };
       this.ui.showBossCutscene(e.bossDef.name, 'death');
     }
+  }
+
+  // ---------------- WEAPON RECIPES (inventory crafting) ----------------
+  dropBossRecipes(e) {
+    const s = store.load();
+    const ch = this.run.chapterDef;
+    if (!ch.endless && ch.id < RECIPE_MIN_CHAPTER) return;
+    // favor recipes for weapons you do NOT own yet (pizzaCutter/clubpop can ONLY be crafted)
+    const unowned = Object.values(RECIPES).filter(r => !s.unlockedWeapons.includes(r.weapon));
+    const pool = unowned.length ? unowned : Object.values(RECIPES);
+    const gained = [];
+    for (let i = 0; i < RECIPES_PER_BOSS; i++) {
+      const r = pool[(Math.random() * pool.length) | 0];
+      s.recipes[r.id] = (s.recipes[r.id] || 0) + 1;
+      gained.push(r.id);
+    }
+    store.save();
+    this.run.recipesGained = (this.run.recipesGained || []).concat(gained);
+    const counts = {};
+    for (const id of gained) counts[id] = (counts[id] || 0) + 1;
+    let off = 0;
+    for (const [id, n] of Object.entries(counts)) {
+      const r = RECIPES[id];
+      this.floaters.spawn(e.pos.x + (off % 2 ? 0.8 : -0.8), 2.3 + Math.floor(off / 2) * 0.5, e.pos.z, '+' + n + ' ' + r.name, 'special', this.engine);
+      off++;
+    }
+    this.audio.play('p_gem', { vol: 0.9 });
+  }
+
+  craftWeapon(recipeId) {
+    const s = store.load();
+    const r = RECIPES[recipeId];
+    if (!r) return { ok: false, why: 'missing' };
+    if (s.unlockedWeapons.includes(r.weapon)) return { ok: false, why: 'owned' };
+    if ((s.recipes[recipeId] || 0) < RECIPES_NEEDED) return { ok: false, why: 'need' };
+    s.recipes[recipeId] -= RECIPES_NEEDED;
+    if (s.recipes[recipeId] <= 0) delete s.recipes[recipeId];
+    s.unlockedWeapons.push(r.weapon);
+    store.save();
+    const w = WEAPONS.find(x => x.id === r.weapon);
+    this.audio.play('gacha_new', { vol: 1 });
+    return { ok: true, weapon: w, recipe: r };
+  }
+
+  // ---------------- DAILY MENU ----------------
+  // merge this run's tracked stats into today's missions (runs never double-bank)
+  bankDaily() {
+    if (!this.run || !this.run.stats || this.run.dailyBanked) return;
+    this.run.dailyBanked = true;
+    const d = getDaily();
+    const st = this.run.stats;
+    for (const mid of d.mids) {
+      if (d.claimed.includes(mid)) continue;
+      const m = DAILY_MISSIONS.find(x => x.id === mid);
+      if (!m) continue;
+      if (m.track === 'level') d.prog[mid] = Math.max(d.prog[mid] || 0, st.level);
+      else d.prog[mid] = (d.prog[mid] || 0) + (st[m.track] || 0);
+    }
+    store.save();
+  }
+
+  claimDaily(id) {
+    const d = getDaily();
+    const m = DAILY_MISSIONS.find(x => x.id === id);
+    if (!m || d.claimed.includes(id)) return null;
+    if ((d.prog[id] || 0) < m.target) return null;
+    const s = store.load();
+    let gems = m.reward;
+    d.claimed.push(id);
+    let streakBonus = 0;
+    let allDone = d.claimed.length >= d.mids.length;
+    if (allDone && !d.allBonus) {
+      d.allBonus = true;
+      gems += DAILY_BONUS_ALL;
+      d.streak++;
+      if (d.streak % DAILY_STREAK_STEP === 0) streakBonus = DAILY_STREAK_BONUS;
+    }
+    s.gems += gems + streakBonus;
+    store.save();
+    return { gems, streakBonus, allDone };
   }
 
   explode(x, z, aoe, dmg, opts = {}) {
@@ -443,6 +536,7 @@ export class Game {
       r.xpNeed = xpNeeded(r.level);
       this.pendingLevelUps++;
     }
+    if (r.stats) r.stats.level = Math.max(r.stats.level, r.level);   // DAILY MENU tracker
     this.maybeOpenLevelUp();
   }
 
@@ -577,6 +671,7 @@ export class Game {
     const r = this.run;
     const dir = this.director;
     this.audio.play('wave_clear', { vol: 0.9 });
+    if (r.stats && !dir.waveDef.boss) r.stats.waves++;   // DAILY MENU tracker
     // poof remaining
     for (const e of this.enemies) {
       if (e.alive && !e.isBoss) { e.poofKill = true; this.killEnemy(e); }
@@ -952,6 +1047,7 @@ export class Game {
     s.gems += gems;
     this.run.gemsBanked = true;
     store.save();
+    this.bankDaily();
     this.state = 'victory';
     this.audio.stopLoop && this.audio.music('music_lobby');
     this.audio.play('milestone', { vol: 1 });
@@ -960,6 +1056,7 @@ export class Game {
     this.ui.renderVictory({
       chapterName: chapter.name, gems, kills: this.run.kills, level: this.run.level,
       unlocks, hasNext, nextId: chapter.id + 1,
+      recipes: this.run.recipesGained || [],
     });
   }
 
@@ -977,6 +1074,7 @@ export class Game {
     s.gems += this.run.gemsEarned;
     this.run.gemsBanked = true;
     store.save();
+    this.bankDaily();
     this.state = 'gameover';
     this.ui.showHUD(false);
     this.ui.renderGameOver({
@@ -1183,6 +1281,7 @@ export class Game {
           e.alive = false;
           this.explode(e.pos.x, e.pos.z, 2.4, e.dmg * 1.2, { color: '#ff9d3c', sfx: 'w_cherry_boom', shake: 0.3 });
           this.run.kills++;
+          if (this.run.stats) this.run.stats.kills++;   // DAILY MENU tracker
           store.load().totalKills = (store.load().totalKills || 0) + 1;
           this.recordCookex(e);
         }
@@ -1294,6 +1393,23 @@ export class Game {
   }
 
   // ---------------- 2D RENDER PIPELINE ----------------
+  // small HP bar drawn UNDER every enemy so you can see how close it is to dying
+  drawEnemyHpBar(ctx, e) {
+    const pct = Math.max(0, e.hp / e.maxHp);
+    if (pct <= 0) return;
+    const w = Math.max(0.85, Math.min(1.9, e.radius * 1.75));
+    const y = e.radius * (e.visScale && e.visScale !== e.scale ? e.visScale / e.scale : 1) + 0.34;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w / 2 - 0.05, y - 0.05, w + 0.1, 0.21, 0.1); else ctx.rect(-w / 2 - 0.05, y - 0.05, w + 0.1, 0.21);
+    ctx.fillStyle = 'rgba(20,14,44,0.8)';
+    ctx.fill();
+    if (e.elite || e.isBoss) { ctx.strokeStyle = e.isBoss ? 'rgba(244,63,94,0.95)' : 'rgba(255,201,60,0.95)'; ctx.lineWidth = 0.05; ctx.stroke(); }
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w / 2 + 0.02, y - 0.02, Math.max(0.03, (w - 0.04) * pct), 0.13, 0.06); else ctx.rect(-w / 2 + 0.02, y - 0.02, Math.max(0.03, (w - 0.04) * pct), 0.13);
+    ctx.fillStyle = e.isBoss ? '#ff5e8a' : (pct > 0.5 ? '#9be24b' : (pct > 0.25 ? '#ffd93d' : '#f43f5e'));
+    ctx.fill();
+  }
+
   drawWorld(ctx) {
     // ground FX
     this.decals.draw(ctx);
@@ -1319,7 +1435,7 @@ export class Game {
     }
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      items.push({ z: e.pos.z, f: () => { ctx.save(); ctx.translate(e.pos.x, e.pos.z); drawEnemy(ctx, e, this.time, this.player); ctx.restore(); } });
+      items.push({ z: e.pos.z, f: () => { ctx.save(); ctx.translate(e.pos.x, e.pos.z); drawEnemy(ctx, e, this.time, this.player); this.drawEnemyHpBar(ctx, e); ctx.restore(); } });
     }
     const p = this.player;
     if (p && (p.hp > 0 || this.state === 'dying')) {
